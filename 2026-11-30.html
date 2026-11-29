@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Morning Edge: Mon 30 Nov 2026</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="apple-mobile-web-app-title" content="Morning Edge"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f3eee2" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#1d1b18" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<script>addEventListener("load", function () { var l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=optional"; document.head.appendChild(l); });</script>
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,700;0,900;1,400&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=optional"></noscript>
+<style>
+:root { --paper:#f3eee2; --ink:#1b1916; --muted:#5d574c; --rule:#1b1916; --hair:#bfb6a3; --accent:#8a1c12; --box:#e9e2d1; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --paper:#1d1b18; --ink:#ebe5d8; --muted:#a59d8e; --rule:#ebe5d8; --hair:#4a453d; --accent:#e0806f; --box:#26231f; } }
+:root[data-theme="dark"] { --paper:#1d1b18; --ink:#ebe5d8; --muted:#a59d8e; --rule:#ebe5d8; --hair:#4a453d; --accent:#e0806f; --box:#26231f; }
+* { box-sizing:border-box; }
+html { background:var(--paper); }
+body { margin:0 auto; max-width:1180px; padding:22px 32px 40px; background:var(--paper); color:var(--ink);
+  font:16px/1.55 "Libre Caslon Text", Georgia, "Times New Roman", serif; overflow-wrap:break-word; }
+.front > *, .read { min-width:0; overflow-wrap:anywhere; }
+a { color:inherit; text-decoration:none; }
+a:hover { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+.masthead { text-align:center; font:400 clamp(30px,9vw,96px)/1.05 "UnifrakturMaguntia", "Old English Text MT", Georgia, serif; margin:10px 0 4px; }
+.masthead a:hover { text-decoration:none; }
+.dateline { display:flex; justify-content:space-between; gap:12px; border-top:3px double var(--rule); border-bottom:1px solid var(--rule);
+  padding:5px 2px; font-size:13px; letter-spacing:.06em; text-transform:uppercase; }
+.notice { margin:12px 0 0; padding:8px 12px; border:1px solid var(--accent); color:var(--accent); font-size:14px; }
+.notice a, .dateline nav a, .orig, .editions a, footer a { text-decoration:underline; text-decoration-thickness:1px; text-underline-offset:3px; }
+.notice a { font-weight:700; }
+.notice a, footer a { display:inline-block; padding:5px 0; }
+.dateline { align-items:center; }
+.dateline nav { display:flex; gap:14px; margin-block:-5px; }
+.dateline nav a { display:inline-flex; align-items:center; min-height:44px; padding:0 4px; color:var(--accent); }
+.front { display:grid; grid-template-columns:minmax(0,2.15fr) minmax(0,1fr); grid-template-areas:"lead side" "reads side" "editions side"; grid-template-rows:auto auto 1fr; gap:0; margin-top:18px; }
+.lead { grid-area:lead; padding-right:26px; border-right:1px solid var(--hair); }
+.lead h1 a, .brief h3 a, .read h4 a { text-decoration:underline; text-decoration-color:var(--hair); text-decoration-thickness:2px; text-underline-offset:5px; }
+.lead h1 a:hover, .brief h3 a:hover, .read h4 a:hover { text-decoration-color:var(--accent); }
+.orig { display:inline-block; padding:5px 0; color:var(--accent); white-space:nowrap; }
+.lead h1 { font:900 clamp(32px,4.4vw,54px)/1.04 "Playfair Display", Georgia, serif; margin:0 0 10px; letter-spacing:-.01em; }
+.dek { font:italic 400 21px/1.35 "Playfair Display", Georgia, serif; color:var(--muted); margin:0 0 12px; }
+.byline { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); border-top:1px solid var(--hair);
+  border-bottom:1px solid var(--hair); padding:5px 0; margin-bottom:14px; }
+.story { column-count:2; column-gap:26px; column-rule:1px solid var(--hair); text-align:justify; hyphens:auto; }
+.story p { margin:0 0 .8em; }
+.story p:first-child::first-letter { float:left; font:900 64px/.82 "Playfair Display", Georgia, serif; padding:6px 8px 0 0; }
+.why-box { break-inside:avoid; margin:6px 0 0; padding:10px 14px; background:var(--box); border-left:3px solid var(--accent); font-style:italic; text-align:left; }
+.editor-note { font-style:italic; color:var(--muted); font-size:14px; margin:14px 0 0; }
+.side { grid-area:side; padding-left:24px; }
+.side h2, .reads h2 { font:700 13px/1 "Libre Caslon Text", Georgia, serif; letter-spacing:.2em; text-transform:uppercase; text-align:center;
+  border-top:3px double var(--rule); border-bottom:1px solid var(--rule); padding:6px 0; margin:0 0 4px; }
+.brief { padding:12px 0; border-bottom:1px solid var(--hair); }
+.brief:last-child { border-bottom:none; }
+.brief h3 { font:700 19px/1.2 "Playfair Display", Georgia, serif; margin:0 0 5px; }
+.brief p { margin:0 0 5px; font-size:14.5px; line-height:1.5; }
+.why { font-style:italic; }
+.src { font-size:12px !important; letter-spacing:.06em; color:var(--muted); }
+.reads { grid-area:reads; padding:26px 26px 0 0; border-right:1px solid var(--hair); }
+.reads-row { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.read { padding:14px 20px 4px; border-right:1px solid var(--hair); position:relative; }
+.read:first-child { padding-left:0; }
+.read:last-child { border-right:none; padding-right:0; }
+.read .num { font:900 40px/1 "Playfair Display", Georgia, serif; color:var(--hair); float:left; margin:0 10px 0 0; }
+.read h4 { font:700 18px/1.25 "Playfair Display", Georgia, serif; margin:0 0 6px; }
+.read p { margin:0 0 6px; font-size:14.5px; }
+.editions { margin-top:28px; }
+.front .editions { grid-area:editions; padding-right:26px; border-right:1px solid var(--hair); margin-top:0; padding-top:28px; }
+.front .editions ul { grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); }
+.editions h2 { font:700 13px/1 "Libre Caslon Text", Georgia, serif; letter-spacing:.2em; text-transform:uppercase; text-align:center;
+  border-top:3px double var(--rule); border-bottom:1px solid var(--rule); padding:6px 0; margin:0 0 10px; }
+.editions ul { list-style:none; margin:0; padding:0; display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:8px; }
+.editions li a, .editions li .here { display:block; padding:10px 12px; border:1px solid var(--hair); font-size:15px; min-height:44px; }
+.editions li .here { background:var(--box); border-color:var(--ink); }
+footer { margin-top:28px; border-top:3px double var(--rule); padding-top:10px; font-size:14px; color:var(--muted); line-height:1.6; }
+footer h2 { font:700 13px/1 "Libre Caslon Text", Georgia, serif; letter-spacing:.2em; text-transform:uppercase; color:var(--ink); margin:4px 0 8px; }
+footer p { margin:0 0 8px; }
+footer b { color:var(--ink); }
+.sister { text-align:center; font-size:13px; letter-spacing:.08em; text-transform:uppercase; padding:6px 0; border-bottom:1px solid var(--hair); }
+.sister a { color:var(--accent); }
+.prose { column-count:2; column-gap:30px; column-rule:1px solid var(--hair); margin-top:18px; }
+.prose h1 { display:none; }
+.prose h2 { column-span:all; font:700 13px/1 "Libre Caslon Text", Georgia, serif; letter-spacing:.2em; text-transform:uppercase; text-align:center;
+  border-top:3px double var(--rule); border-bottom:1px solid var(--rule); padding:6px 0; margin:22px 0 10px; }
+.prose h2:first-of-type { margin-top:4px; }
+.prose h3 { font:700 18px/1.25 "Playfair Display", Georgia, serif; margin:12px 0 4px; break-after:avoid; }
+.prose p, .prose li { font-size:15px; line-height:1.55; }
+.prose > p:first-child, .prose > h1 + p { font:italic 400 19px/1.4 "Playfair Display", Georgia, serif; column-span:all; color:var(--muted); }
+.prose ul, .prose ol { padding-left:20px; margin:0 0 12px; }
+.prose li { margin-bottom:7px; break-inside:avoid; }
+.prose code { font:13px/1.4 Consolas, "Courier New", monospace; overflow-wrap:anywhere; background:var(--box); padding:0 3px; }
+.prose table { border-collapse:collapse; width:100%; font-size:13.5px; margin:8px 0 14px; column-span:all; }
+.prose th, .prose td { border-bottom:1px solid var(--hair); padding:5px 6px; text-align:left; vertical-align:top; }
+.prose th { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); }
+.prose a { text-decoration:underline; text-decoration-color:var(--hair); }
+@media print {
+  @page { size:148mm 240mm; margin:0; }
+  :root { --paper:#f3eee2; --ink:#1b1916; --muted:#5d574c; --rule:#1b1916; --hair:#bfb6a3; --accent:#8a1c12; --box:#e9e2d1; }
+  html, body { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body { padding:9mm 8mm; max-width:none; -webkit-box-decoration-break:clone; box-decoration-break:clone; }
+  .prose h2, .prose h3 { break-after:avoid; page-break-after:avoid; }
+  .prose li, .prose p { break-inside:auto; orphans:2; widows:2; }
+  .no-print { display:none !important; }
+}
+@media (max-width:860px) {
+  body { padding:16px 16px 32px; }
+  .front { grid-template-columns:1fr; grid-template-areas:"lead" "side" "reads" "editions"; }
+  .front .editions { padding-right:0; border-right:none; }
+  .lead, .reads { padding-right:0; border-right:none; }
+  .side { padding-left:0; margin-top:22px; }
+  .story, .prose { column-count:1; }
+  .story { text-align:left; hyphens:manual; }
+  .editions ul { grid-template-columns:1fr; }
+  .reads-row { grid-template-columns:1fr; }
+  .read, .read:first-child, .read:last-child { padding:12px 0; border-right:none; border-bottom:1px solid var(--hair); }
+  .dateline .no { display:none; }
+}
+
+</style></head>
+<body>
+<div class="masthead"><a href="./" title="The Morning Edge: go to the latest edition">The Morning Edge</a></div>
+<div class="dateline"><span>Monday, 30 November 2026</span><nav aria-label="Page"><a href="#editions">Editions</a><a href="#about">About</a></nav><span class="no">No. 42</span></div>
+
+<div class="notice" id="stale" hidden></div>
+<script>
+// Catches a missed run or a failed push: say so if this isn't today's paper (Singapore time).
+(function () {
+  var ed = "2026-11-30", today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+  if (ed < today && !document.querySelector(".notice:not(#stale)")) {
+    var n = document.getElementById("stale");
+    n.textContent = "Today's edition is late.";
+    n.hidden = false;
+  }
+})();
+</script>
+<script>
+document.addEventListener("click", function (e) {  // in-page jumps: scroll without adding a Back-button stop
+  var a = e.target.closest && e.target.closest('a[href^="#"]');
+  var t = a && document.getElementById(a.getAttribute("href").slice(1));
+  if (!t) return;
+  e.preventDefault(); t.scrollIntoView(); history.replaceState(null, "", a.getAttribute("href"));
+});
+</script>
+<main class="front">
+  <section class="lead">
+    <h1><a href="https://www.coindesk.com/tech/2026/11/29/top-cryptographers-form-review-group-as-rumors-swirl-over-ai-breakthroughs-in-encryption" target="_top" rel="noopener">Top cryptographers form review group amid unproven AI code-breaking rumors</a></h1>
+    <p class="dek">A 21-member panel including Dan Boneh and Matthew Green will advise on disclosing cryptographic breaks, while no one has shown AI breaking RSA or blockchain signatures.</p>
+    <div class="byline">CoinDesk &middot; Sun 29 Nov 2026 &middot; <a class="orig" href="https://www.coindesk.com/tech/2026/11/29/top-cryptographers-form-review-group-as-rumors-swirl-over-ai-breakthroughs-in-encryption" target="_top" rel="noopener">Read the original &#8599;</a></div>
+    <div class="story">
+      <p>A group of 21 cryptographers has formed the Cryptography Incident Review Group (CIRG), according to CoinDesk. Named members include Dan Boneh of Stanford, Matthew Green of Johns Hopkins, and Yael Tauman Kalai and Vinod Vaikuntanathan of MIT. CoinDesk says the group plans to advise on how cryptographic breaks should be disclosed, contact affected parties and plan for resilience. Its first public statement has not been scheduled.</p>
+<p>The group formed amid rumors that AI labs have broken widely used encryption. CoinDesk reports that the claims first described an attack on cryptocurrency digital signatures and later shifted to factoring 2,048-bit RSA keys. None has been demonstrated publicly. Anthropic engineer Steve Weis shared the group&#x27;s website on X and later said the group is independent of Anthropic. Scott Aaronson wrote that he knew of a coming theoretical advance in cryptanalysis that would not endanger deployed systems, and that he had no actionable evidence of anything more serious. Separately, an MIT workshop schedule on GitHub renamed a panel called &quot;Understanding the Anthropic results&quot; to &quot;Discussion&quot;.</p>
+<p>For crypto holders, CoinDesk notes that Bitcoin does not use RSA. It uses elliptic-curve signatures (ECDSA and Schnorr) and SHA-256. Coinbase said on November 28 that it had found no evidence of an immediate, practical threat.</p>
+      <div class="why-box">If rumors of a broken signature scheme hit your perps book, this is what&#x27;s been verified so far, and it doesn&#x27;t include any break of Bitcoin or Ethereum keys.</div>
+    </div>
+    <p class="editor-note">Quiet Sunday for trading sources and Reddit was unreachable. The Antigravity issue dates from November 26 but reached Hacker News on November 29.</p>
+  </section>
+  <aside class="side">
+    <h2>In Brief</h2>
+    <article class="brief">
+          <h3><a href="https://github.com/google-antigravity/antigravity-cli/issues/1890" target="_top" rel="noopener">Antigravity CLI bills custom agents at four times the quota</a></h3>
+          <p>A user measured that Google Antigravity CLI 1.5.17 used about 4.0x the Gemini weekly and 5-hour quota per token when run through the Agent Client Protocol (ACP) with a custom --agent, compared with version 1.5.16. Default agents were unchanged. A Google collaborator said the change was intentional: custom, plugin and subagent runs are billed at a higher rate. The collaborator suggested AGENTS.md rules or skills instead, and didn&#x27;t say whether the change had been documented. The issue reached the Hacker News front page on November 29 with 565 points.</p>
+          <p class="why">Before you move any unattended multi-agent runs onto Antigravity, measure quota per token for custom agents the way this issue did.</p>
+          <p class="src">GitHub (google-antigravity/antigravity-cli), via Hacker News &middot; Thu 26 Nov 2026 &middot; <a class="orig" href="https://github.com/google-antigravity/antigravity-cli/issues/1890" target="_top" rel="noopener">Read the original &#8599;</a></p>
+        </article>
+<article class="brief">
+          <h3><a href="https://github.com/phone-harness/phone-harness" target="_top" rel="noopener">Phone Harness lets Claude Code drive a real phone</a></h3>
+          <p>phone-harness is an MIT-licensed tool that lets agents such as Claude Code and Codex tap, scroll, type on and read a phone. On Android it works through adb (Android Debug Bridge). On iPhone it uses macOS iPhone Mirroring with optical character recognition (OCR). It also offers a Model Context Protocol (MCP) server for cloud phones. The README lists limits: no multi-touch, no Face ID or camera flows, and icons without labels need a vision model. It gained 138 stars on GitHub&#x27;s daily Python trending list.</p>
+          <p class="why">Your overnight agents could use this to check broker or exchange apps that have no API, provided you accept that the agent will be tapping on a logged-in phone.</p>
+          <p class="src">GitHub (phone-harness) &middot; Mon 30 Nov 2026 &middot; <a class="orig" href="https://github.com/phone-harness/phone-harness" target="_top" rel="noopener">Read the original &#8599;</a></p>
+        </article>
+<article class="brief">
+          <h3><a href="https://github.com/Tracer-Cloud/opensre" target="_top" rel="noopener">OpenSRE: open-source agent that traces and fixes failed CI runs</a></h3>
+          <p>Tracer-Cloud&#x27;s OpenSRE is an Apache-2.0 command-line agent for continuous integration and delivery (CI/CD). It reads a failed run, traces the cause and pushes a fix for review. It can also investigate incidents across Grafana, Datadog and Kubernetes. Anthropic is among the supported model providers, and a headless `opensre ask` mode runs from scripts. The project calls itself a public alpha and gained 308 stars in a day.</p>
+          <p class="why">Its headless mode is a ready-made pattern for a self-repair step in the Claude pipelines you leave running overnight.</p>
+          <p class="src">GitHub (Tracer-Cloud/opensre) &middot; Mon 30 Nov 2026 &middot; <a class="orig" href="https://github.com/Tracer-Cloud/opensre" target="_top" rel="noopener">Read the original &#8599;</a></p>
+        </article>
+<article class="brief">
+          <h3><a href="https://ailately.com/articles/chip-smuggling-route-to-china" target="_top" rel="noopener">Four federal cases trace $974 million in Nvidia hardware to China</a></h3>
+          <p>AiLately reports that four US prosecutions describe the same route. Shell buyers and forged paperwork moved Nvidia chips through Malaysia or Thailand to China, totaling about $974 million. One case involves Supermicro servers, $510 million of which were allegedly forwarded to China. Eleven people have been charged and two have pleaded guilty. The outlet notes that its $974 million total mixes wire amounts with chip values.</p>
+          <p class="why">If you hold or scan NVDA or SMCI, the export-control enforcement risk in these cases is documented, not rumor.</p>
+          <p class="src">AiLately &middot; Sun 29 Nov 2026 &middot; <a class="orig" href="https://ailately.com/articles/chip-smuggling-route-to-china" target="_top" rel="noopener">Read the original &#8599;</a></p>
+        </article>
+<article class="brief">
+          <h3><a href="https://www.coindesk.com/policy/2026/11/29/prediction-market-court-moves-will-take-some-time-state-of-crypto" target="_top" rel="noopener">Kalshi court fights unlikely to resolve before mid-2027</a></h3>
+          <p>CoinDesk&#x27;s State of Crypto newsletter sets out the timeline for Kalshi&#x27;s court cases. Kalshi&#x27;s reply to New Jersey&#x27;s Supreme Court petition is due December 7. New York has a hearing on January 8, and the Supreme Court may decide around January whether to take the case, with a ruling possible by summer 2027. Meanwhile, the Commodity Futures Trading Commission (CFTC) has sent proposed prediction-market rules to the White House budget office.</p>
+          <p class="why">If you&#x27;re considering event contracts as a trading venue, plan around months more of uncertainty about whether each state allows them.</p>
+          <p class="src">CoinDesk &middot; Sun 29 Nov 2026 &middot; <a class="orig" href="https://www.coindesk.com/policy/2026/11/29/prediction-market-court-moves-will-take-some-time-state-of-crypto" target="_top" rel="noopener">Read the original &#8599;</a></p>
+        </article>
+  </aside>
+  <section class="reads">
+    <h2>Worth Reading in Full</h2>
+    <div class="reads-row"><article class="read">
+          <div class="num">1</div>
+          <h4><a href="https://github.com/SWE-agent/mini-swe-agent" target="_top" rel="noopener">mini-swe-agent: the 100 line AI agent that solves GitHub issues</a></h4>
+          <p class="src">GitHub (SWE-agent) &middot; Mon 30 Nov 2026 &middot; <a class="orig" href="https://github.com/SWE-agent/mini-swe-agent" target="_top" rel="noopener">Read it &#8599;</a></p>
+          <p class="why">It&#x27;s a minimal agent loop that the project says scores above 74% on SWE-bench Verified, which makes it a useful reference when you trim your own Claude agent harness.</p>
+        </article>
+<article class="read">
+          <div class="num">2</div>
+          <h4><a href="https://shkspr.mobi/blog/2026/11/your-family-should-have-a-shared-two-factor-authentication-code/" target="_top" rel="noopener">Your family should have a shared two-factor authentication code</a></h4>
+          <p class="src">Terence Eden (shkspr.mobi) &middot; Sun 29 Nov 2026 &middot; <a class="orig" href="https://shkspr.mobi/blog/2026/11/your-family-should-have-a-shared-two-factor-authentication-code/" target="_top" rel="noopener">Read it &#8599;</a></p>
+          <p class="why">It gives a concrete, two-way time-based one-time password (TOTP) check against &quot;lost my phone, send money&quot; scams, a cheap safeguard for anyone with exchange accounts in the family.</p>
+        </article>
+<article class="read">
+          <div class="num">3</div>
+          <h4><a href="https://news.ycombinator.com/item?id=50692564" target="_top" rel="noopener">MIT cryptography workshop had a panel on &quot;Understanding the Anthropic results&quot;</a></h4>
+          <p class="src">Hacker News &middot; Sun 29 Nov 2026 &middot; <a class="orig" href="https://news.ycombinator.com/item?id=50692564" target="_top" rel="noopener">Read it &#8599;</a></p>
+          <p class="why">The thread is where practitioners are weighing what is known, and what isn&#x27;t, behind the AI cryptanalysis rumors in today&#x27;s top story.</p>
+        </article></div>
+  </section>
+  <nav class="editions" id="editions" aria-label="All editions">
+  <h2>All editions</h2>
+  <ul><li><span class="here" aria-current="page">Monday, 30 November 2026</span></li><li><a href="2026-11-29.html" target="_top">Sunday, 29 November 2026</a></li><li><a href="2026-11-28.html" target="_top">Saturday, 28 November 2026</a></li><li><a href="2026-11-27.html" target="_top">Friday, 27 November 2026</a></li><li><a href="2026-11-26.html" target="_top">Thursday, 26 November 2026</a></li><li><a href="2026-11-25.html" target="_top">Wednesday, 25 November 2026</a></li><li><a href="2026-11-23.html" target="_top">Monday, 23 November 2026</a></li><li><a href="2026-11-22.html" target="_top">Sunday, 22 November 2026</a></li><li><a href="2026-11-21.html" target="_top">Saturday, 21 November 2026</a></li><li><a href="2026-11-20.html" target="_top">Friday, 20 November 2026</a></li><li><a href="2026-11-18.html" target="_top">Wednesday, 18 November 2026</a></li><li><a href="2026-11-17.html" target="_top">Tuesday, 17 November 2026</a></li><li><a href="2026-11-16.html" target="_top">Monday, 16 November 2026</a></li><li><a href="2026-11-15.html" target="_top">Sunday, 15 November 2026</a></li><li><a href="2026-11-14.html" target="_top">Saturday, 14 November 2026</a></li><li><a href="2026-11-13.html" target="_top">Friday, 13 November 2026</a></li><li><a href="2026-11-07.html" target="_top">Saturday, 7 November 2026</a></li><li><a href="2026-11-06.html" target="_top">Friday, 6 November 2026</a></li><li><a href="2026-11-05.html" target="_top">Thursday, 5 November 2026</a></li><li><a href="2026-11-04.html" target="_top">Wednesday, 4 November 2026</a></li><li><a href="2026-11-03.html" target="_top">Tuesday, 3 November 2026</a></li><li><a href="2026-11-02.html" target="_top">Monday, 2 November 2026</a></li><li><a href="2026-11-01.html" target="_top">Sunday, 1 November 2026</a></li><li><a href="2026-10-31.html" target="_top">Saturday, 31 October 2026</a></li><li><a href="2026-10-30.html" target="_top">Friday, 30 October 2026</a></li><li><a href="2026-10-29.html" target="_top">Thursday, 29 October 2026</a></li><li><a href="2026-10-28.html" target="_top">Wednesday, 28 October 2026</a></li><li><a href="2026-10-27.html" target="_top">Tuesday, 27 October 2026</a></li><li><a href="2026-10-26.html" target="_top">Monday, 26 October 2026</a></li><li><a href="2026-10-25.html" target="_top">Sunday, 25 October 2026</a></li><li><a href="2026-10-24.html" target="_top">Saturday, 24 October 2026</a></li><li><a href="2026-10-23.html" target="_top">Friday, 23 October 2026</a></li><li><a href="2026-10-22.html" target="_top">Thursday, 22 October 2026</a></li><li><a href="2026-10-21.html" target="_top">Wednesday, 21 October 2026</a></li><li><a href="2026-10-20.html" target="_top">Tuesday, 20 October 2026</a></li><li><a href="2026-10-19.html" target="_top">Monday, 19 October 2026</a></li><li><a href="2026-10-18.html" target="_top">Sunday, 18 October 2026</a></li><li><a href="2026-10-16.html" target="_top">Friday, 16 October 2026</a></li><li><a href="2026-10-14.html" target="_top">Wednesday, 14 October 2026</a></li><li><a href="2026-10-13.html" target="_top">Tuesday, 13 October 2026</a></li><li><a href="2026-10-12.html" target="_top">Monday, 12 October 2026</a></li><li><a href="2026-10-11.html" target="_top">Sunday, 11 October 2026</a></li></ul>
+</nav>
+</main>
+<footer id="about">
+  <h2>About</h2>
+  <p>Written by AI (Claude sonnet) at 07:02 SGT for one reader &middot; $0.40 &middot; no cookies or tracking &middot; not financial advice.</p>
+  <p><b>Had news:</b> Hacker News front page, GitHub trending (Python), CoinDesk markets. <b>Nothing new:</b> Anthropic News, Claude blog, Claude Code changelog, Simon Willison, Latent Space, TLDR AI, TradingView blog, @AnthropicAI, @bcherny, @karpathy, @markminervini, @TradingView, X topic sweep. <b>Could not be read:</b> r/ClaudeAI, r/algotrading. Dropped: 31.</p>
+  <p><a href="https://github.com/sulaimanmaharobin-coder/morning-edge">Corrections</a></p>
+</footer>
+</body></html>
