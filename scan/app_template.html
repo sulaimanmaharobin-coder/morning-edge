@@ -9,7 +9,7 @@
 <meta name="theme-color" content="#edf1f4" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0f1a21" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="app.webmanifest"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,350;8..60,400;8..60,600&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,350;8..60,400;8..60,600&family=Public+Sans:wght@400;600;700&display=optional" rel="stylesheet" media="print" onload="this.media='all'">
 <script type="application/json" id="claude-artifacts-manifest">{"permissions": ["full-access"]}</script>
 <style>
 /* VOICE: calm morning paper for one reader, then the numbers he trades on.
@@ -268,8 +268,54 @@ section[hidden]{display:none!important}
   try { render(data); } catch (x) { data = embedded; render(data); }
   show(typeof location !== "undefined" ? location.hash.slice(1) : "today", false);
 
+  // Phone or browser: a page kept in memory would go on showing old numbers, so look for a newer app.json
+  // when it comes back to the front. Nothing is saved for offline use.
+  var inClaude = !!(window.claude && typeof window.claude.use === "function");
+  function sgtDay() { return sgtNow().toISOString().slice(0, 10); }
+  var shownDay = sgtDay();
+  // Names an opened section without its counts, which change from one build to the next.
+  function detailsKey(d) {
+    var li = d.closest("li"), h = li ? li.querySelector("h3") : d.previousElementSibling;
+    while (!li && h && !/^H[123]$/.test(h.tagName)) h = h.previousElementSibling;
+    return [d.closest("main > section").id, h ? h.textContent : "", d.querySelector("summary").textContent].join("|").replace(/\(\d+\)/g, "");
+  }
+  // Draws n with the same sections open and the page and tables where they were. A feed that cannot be drawn is dropped.
+  function redraw(n) {
+    var open = {}, y = window.scrollY, x = [];
+    document.querySelectorAll("main details[open]").forEach(function (d) { open[detailsKey(d)] = true; });
+    document.querySelectorAll("main .wrap").forEach(function (w) { x.push(w.scrollLeft); });
+    try { render(n); data = n; } catch (err) { render(data); }
+    document.querySelectorAll("main details").forEach(function (d) { if (open[detailsKey(d)]) d.open = true; });
+    document.querySelectorAll("main .wrap").forEach(function (w, i) { w.scrollLeft = x[i] || 0; });
+    window.scrollTo(0, y);
+  }
+  function refresh(retries) {
+    if (document.visibilityState !== "visible") return;
+    // The date rolls over without waiting for the network.
+    if (sgtDay() !== shownDay) { shownDay = sgtDay(); redraw(data); }
+    var stop = typeof AbortController === "function" ? new AbortController() : null;
+    var limit = setTimeout(function () { if (stop) stop.abort(); }, 15000);
+    fetch("app.json", {cache: "no-cache", signal: stop ? stop.signal : undefined}).then(function (r) {
+      if (!r.ok) throw new Error(r.status);
+      return r.json();
+    }).then(function (n) {
+      clearTimeout(limit);
+      if (n && typeof n.built === "string" && (n.edition || n.pullback) && n.built > data.built) redraw(n);
+    }).catch(function () {
+      clearTimeout(limit);
+      // A phone can wake before its network does.
+      if (retries) setTimeout(function () { refresh(retries - 1); }, 5000);
+    });
+  }
+  if (!inClaude && typeof fetch === "function" && document.addEventListener) {
+    var back = function () { refresh(2); };
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) back(); });
+    window.addEventListener("online", back);
+  }
+
   // Installed desktop app (Claude): pull the newest app.json from GitHub Pages.
-  if (!(window.claude && typeof window.claude.use === "function")) return;
+  if (!inClaude) return;
   var live = document.getElementById("live");
   function say(html) { live.innerHTML = html; live.hidden = !html; }
   window.claude.use("desktop").then(function (d) {
