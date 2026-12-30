@@ -173,13 +173,16 @@ class DesktopApp(unittest.TestCase):
         self.assertIn("2026-11-25 08:00", r["live"])
 
 
-def feed_data(built, total=1, buy=1, titles=("B1", "B2")):
+def feed_data(built, total=1, buy=1, titles=("B1", "B2"), lead="Lead"):
     row = dict(sym="JNJ", kind="stock", close=1.0, d20=1.0, rsi=55.0, e50=0.9, stop_pct=3.0, stop_atr=1.5, to_hi=1.0,
                pre_breakout=True)
-    ed = dict(date="2026-11-25", file="2026-11-25.html", lead=dict(url="https://x.test/a", title="Lead"), dek="D",
+    ed = dict(date="2026-11-25", file="2026-11-25.html", lead=dict(url="https://x.test/a", title=lead), dek="D",
               byline="B", why="W", story=["One", "Two"], reads=[],
               briefs=[dict(url="https://x.test/b", title=t, src="S", body="Body", why="W") for t in titles])
-    return dict(built=built, work_url=None, errors={}, edition=ed, setups=None, breakouts=None, jev=None,
+    coin = dict(coin="BTC", bias="neutral", entry=None, stop=None, target=None, rr=None, rsi=40.0, structure="x",
+                strict=False, missing="no trend")
+    return dict(built=built, work_url=None, errors={}, edition=ed, setups=dict(rows=[coin], failed=[]), breakouts=None,
+                jev=None,
                 pullback=dict(scanned="x", notes=[], total=total, noise=0, buy_zone=buy, rows=[row], all=[row] * buy))
 
 
@@ -230,9 +233,18 @@ class PhoneRefresh(unittest.TestCase):
     def test_feed_that_cannot_be_drawn_keeps_old_numbers_and_open_sections(self):
         bad = json.loads(app_json())
         del bad["edition"]["briefs"]
-        r = phone(json.dumps(bad), open=["Full buy zone"])
+        r = phone(json.dumps(bad), open=["Full buy zone", "Why not"])
         self.assertIn("1 pre-breakouts", r["today"])
-        self.assertEqual(len(r["open"]), 1)
+        self.assertEqual(sorted(x.split("|")[1] for x in r["open"]),
+                         ["Full buy zone, crypto and stocks (1)", "Why not", "Why not"])
+
+    def test_full_story_does_not_open_for_a_different_lead(self):
+        r = phone(app_json(lead="Another story"), open=["|Full story"])
+        self.assertTrue(r["redrawn"])
+        self.assertEqual(r["open"], [])
+
+    def test_request_that_never_answers_is_given_up(self):
+        self.assertEqual(phone("hang", expire=True)["aborted"], 1)
 
     def test_failed_fetch_is_tried_again(self):
         r = phone(None, app_json())
