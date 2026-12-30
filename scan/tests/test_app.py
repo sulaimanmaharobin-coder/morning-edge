@@ -173,45 +173,88 @@ class DesktopApp(unittest.TestCase):
         self.assertIn("2026-11-25 08:00", r["live"])
 
 
-def phone(feed, **extra):
-    data = dict(built="2026-11-25 08:00", work_url=None, errors={}, edition=None, pullback=None, setups=None,
-                breakouts=None, jev=None)
+def feed_data(built, total=1, buy=1, titles=("B1", "B2")):
+    row = dict(sym="JNJ", kind="stock", close=1.0, d20=1.0, rsi=55.0, e50=0.9, stop_pct=3.0, stop_atr=1.5, to_hi=1.0,
+               pre_breakout=True)
+    ed = dict(date="2026-11-25", file="2026-11-25.html", lead=dict(url="https://x.test/a", title="Lead"), dek="D",
+              byline="B", why="W", story=["One", "Two"], reads=[],
+              briefs=[dict(url="https://x.test/b", title=t, src="S", body="Body", why="W") for t in titles])
+    return dict(built=built, work_url=None, errors={}, edition=ed, setups=None, breakouts=None, jev=None,
+                pullback=dict(scanned="x", notes=[], total=total, noise=0, buy_zone=buy, rows=[row], all=[row] * buy))
+
+
+OLD = feed_data("2026-11-25 08:00")
+
+
+def app_json(built="2026-11-25 11:30", total=7, **kw):
+    return json.dumps(feed_data(built, total, **kw))
+
+
+def phone(*feeds, **extra):
     out = subprocess.run(["node", os.path.join(HERE, "phone_app.js")],
-                         input=json.dumps(dict(data=data, feed=feed, **extra)),
-                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
+                         input=json.dumps(dict(data=OLD, feeds=list(feeds) or [None], **extra)),
+                         capture_output=True, text=True, encoding="utf-8", check=True, timeout=30).stdout
     return json.loads(out)
-
-
-def app_json(built, total):
-    return json.dumps(dict(built=built, work_url=None, errors={}, edition=None, setups=None, breakouts=None, jev=None,
-                           pullback=dict(scanned="x", notes=[], total=total, noise=0, buy_zone=0, rows=[], all=[])))
 
 
 @unittest.skipUnless(shutil.which("node"), "needs node")
 class PhoneRefresh(unittest.TestCase):
     def test_newer_feed_is_drawn_when_the_page_comes_back(self):
-        r = phone(app_json("2026-11-25 11:30", 7))
+        r = phone(app_json())
         self.assertEqual(r["fetches"], [["app.json", "no-cache"]])
         self.assertIn("7 pre-breakouts", r["today"])
+
+    def test_opened_sections_and_scrolling_survive_the_redraw(self):
+        r = phone(app_json(buy=3, titles=("B2", "B3", "B1")), open=["B2|Why it matters", "Full buy zone", "|Full story"])
+        self.assertTrue(r["redrawn"])
+        self.assertEqual(sorted(x.split("|")[1] for x in r["open"]),
+                         ["Full buy zone, crypto and stocks (3)", "Full story", "Why it matters"])
+        self.assertIn("B2|Why it matters", r["open"])
+        self.assertEqual(r["scrolls"], [[0, 700]])
+        self.assertEqual(set(r["scrollLefts"]), {84})
 
     def test_same_or_older_feed_leaves_the_page_alone(self):
         for built in ("2026-11-25 08:00", "2026-11-24 07:30"):
             with self.subTest(built=built):
-                self.assertFalse(phone(app_json(built, 7))["redrawn"])
+                self.assertFalse(phone(app_json(built))["redrawn"])
 
-    def test_offline_or_unreadable_feed_keeps_the_page(self):
-        for feed in (None, "<html>", "{}"):
+    def test_newer_feed_is_drawn_only_once(self):
+        r = phone(app_json(), events=[["visibilitychange"], ["visibilitychange"]])
+        self.assertEqual((len(r["fetches"]), r["redraws"]), (2, 1))
+
+    def test_offline_error_or_unreadable_feed_keeps_the_page(self):
+        for feed, status in ((None, 200), ("<html>", 200), ("{}", 200), (app_json(), 503)):
+            with self.subTest(feed=feed and feed[:6], status=status):
+                self.assertFalse(phone(feed, status=status)["redrawn"])
+
+    def test_feed_that_cannot_be_drawn_keeps_old_numbers_and_open_sections(self):
+        bad = json.loads(app_json())
+        del bad["edition"]["briefs"]
+        r = phone(json.dumps(bad), open=["Full buy zone"])
+        self.assertIn("1 pre-breakouts", r["today"])
+        self.assertEqual(len(r["open"]), 1)
+
+    def test_failed_fetch_is_tried_again(self):
+        r = phone(None, app_json())
+        self.assertEqual(len(r["fetches"]), 2)
+        self.assertIn("7 pre-breakouts", r["today"])
+        self.assertEqual(len(phone(None)["fetches"]), 3)
+
+    def test_new_day_redraws_the_date_without_waiting_for_the_network(self):
+        for feed in (None, "hang"):
             with self.subTest(feed=feed):
-                self.assertFalse(phone(feed)["redrawn"])
+                r = phone(feed, nextDay=True)
+                self.assertIn("26 Nov 2026", r["date"])
+                self.assertIn("25 Nov 08:00", r["date"])
 
-    def test_new_day_redraws_the_date_even_when_offline(self):
-        r = phone(None, nextDay=True)
-        self.assertTrue(r["redrawn"])
-        self.assertIn("26 Nov 2026", r["date"])
-        self.assertIn("25 Nov 08:00", r["date"])
+    def test_back_navigation_and_reconnecting_also_check(self):
+        self.assertEqual(len(phone(app_json(), events=[["pageshow", {"persisted": True}]])["fetches"]), 1)
+        self.assertEqual(len(phone(app_json(), events=[["online"]])["fetches"]), 1)
+        self.assertEqual(phone(app_json(), events=[["pageshow", {"persisted": False}]])["fetches"], [])
 
-    def test_hidden_page_fetches_nothing(self):
-        self.assertEqual(phone(None, hidden=True)["fetches"], [])
+    def test_hidden_page_and_claude_app_fetch_nothing(self):
+        self.assertEqual(phone(app_json(), hidden=True)["fetches"], [])
+        self.assertEqual(phone(app_json(), claude=True, events=[["visibilitychange"], ["online"]])["fetches"], [])
 
 
 class AppPage(unittest.TestCase):

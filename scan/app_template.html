@@ -271,37 +271,47 @@ section[hidden]{display:none!important}
   // Phone or browser: a page kept in memory would go on showing old numbers, so look for a newer app.json
   // when it comes back to the front. Nothing is saved for offline use.
   var inClaude = !!(window.claude && typeof window.claude.use === "function");
-  var shownDay = sgtNow().toISOString().slice(0, 10);
+  function sgtDay() { return sgtNow().toISOString().slice(0, 10); }
+  var shownDay = sgtDay();
   // Names an opened section without its counts, which change from one build to the next.
   function detailsKey(d) {
     var li = d.closest("li"), h = li ? li.querySelector("h3") : d.previousElementSibling;
-    while (!li && h && !/^H[23]$/.test(h.tagName)) h = h.previousElementSibling;
-    return [d.closest("main > section").id, h ? h.textContent : "", d.querySelector("summary").textContent].join("|").replace(/\d+/g, "");
+    while (!li && h && !/^H[123]$/.test(h.tagName)) h = h.previousElementSibling;
+    return [d.closest("main > section").id, h ? h.textContent : "", d.querySelector("summary").textContent].join("|").replace(/\(\d+\)/g, "");
   }
-  // Draws again with the same sections open and the page at the same height.
+  // Draws n with the same sections open and the page and tables where they were. A feed that cannot be drawn is dropped.
   function redraw(n) {
-    var open = {}, y = window.scrollY;
+    var open = {}, y = window.scrollY, x = [];
     document.querySelectorAll("main details[open]").forEach(function (d) { open[detailsKey(d)] = true; });
-    render(n);
+    document.querySelectorAll("main .wrap").forEach(function (w) { x.push(w.scrollLeft); });
+    try { render(n); data = n; } catch (err) { render(data); }
     document.querySelectorAll("main details").forEach(function (d) { if (open[detailsKey(d)]) d.open = true; });
+    document.querySelectorAll("main .wrap").forEach(function (w, i) { w.scrollLeft = x[i] || 0; });
     window.scrollTo(0, y);
   }
-  function refresh() {
+  function refresh(retries) {
     if (document.visibilityState !== "visible") return;
-    fetch("app.json", {cache: "no-cache"}).then(function (r) {
+    // The date rolls over without waiting for the network.
+    if (sgtDay() !== shownDay) { shownDay = sgtDay(); redraw(data); }
+    var stop = typeof AbortController === "function" ? new AbortController() : null;
+    var limit = setTimeout(function () { if (stop) stop.abort(); }, 15000);
+    fetch("app.json", {cache: "no-cache", signal: stop ? stop.signal : undefined}).then(function (r) {
       if (!r.ok) throw new Error(r.status);
       return r.json();
     }).then(function (n) {
-      if (!n || typeof n.built !== "string" || !n.edition && !n.pullback || n.built <= data.built) return;
-      try { redraw(n); data = n; shownDay = sgtNow().toISOString().slice(0, 10); } catch (x) { redraw(data); }
-    }).catch(function () {}).then(function () {
-      var day = sgtNow().toISOString().slice(0, 10);
-      if (day !== shownDay) { redraw(data); shownDay = day; }
+      clearTimeout(limit);
+      if (n && typeof n.built === "string" && (n.edition || n.pullback) && n.built > data.built) redraw(n);
+    }).catch(function () {
+      clearTimeout(limit);
+      // A phone can wake before its network does.
+      if (retries) setTimeout(function () { refresh(retries - 1); }, 5000);
     });
   }
   if (!inClaude && typeof fetch === "function" && document.addEventListener) {
-    document.addEventListener("visibilitychange", refresh);
-    window.addEventListener("pageshow", function (e) { if (e.persisted) refresh(); });
+    var back = function () { refresh(2); };
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) back(); });
+    window.addEventListener("online", back);
   }
 
   // Installed desktop app (Claude): pull the newest app.json from GitHub Pages.
