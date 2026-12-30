@@ -173,6 +173,56 @@ class DesktopApp(unittest.TestCase):
         self.assertIn("2026-11-25 08:00", r["live"])
 
 
+def phone(feed, **extra):
+    data = dict(built="2026-11-25 08:00", work_url=None, errors={}, edition=None, pullback=None, setups=None,
+                breakouts=None, jev=None)
+    out = subprocess.run(["node", os.path.join(HERE, "phone_app.js")],
+                         input=json.dumps(dict(data=data, feed=feed, **extra)),
+                         capture_output=True, text=True, encoding="utf-8", check=True).stdout
+    return json.loads(out)
+
+
+def app_json(built, total):
+    return json.dumps(dict(built=built, work_url=None, errors={}, edition=None, setups=None, breakouts=None, jev=None,
+                           pullback=dict(scanned="x", notes=[], total=total, noise=0, buy_zone=0, rows=[], all=[])))
+
+
+@unittest.skipUnless(shutil.which("node"), "needs node")
+class PhoneRefresh(unittest.TestCase):
+    def test_newer_feed_is_drawn_when_the_page_comes_back(self):
+        r = phone(app_json("2026-11-25 11:30", 7))
+        self.assertEqual(r["fetches"], [["app.json", "no-cache"]])
+        self.assertIn("7 pre-breakouts", r["today"])
+
+    def test_same_or_older_feed_leaves_the_page_alone(self):
+        for built in ("2026-11-25 08:00", "2026-11-24 07:30"):
+            with self.subTest(built=built):
+                self.assertFalse(phone(app_json(built, 7))["redrawn"])
+
+    def test_offline_or_unreadable_feed_keeps_the_page(self):
+        for feed in (None, "<html>", "{}"):
+            with self.subTest(feed=feed):
+                self.assertFalse(phone(feed)["redrawn"])
+
+    def test_new_day_redraws_the_date_even_when_offline(self):
+        r = phone(None, nextDay=True)
+        self.assertTrue(r["redrawn"])
+        self.assertIn("26 Nov 2026", r["date"])
+        self.assertIn("25 Nov 08:00", r["date"])
+
+    def test_hidden_page_fetches_nothing(self):
+        self.assertEqual(phone(None, hidden=True)["fetches"], [])
+
+
+class AppPage(unittest.TestCase):
+    def test_web_fonts_do_not_block_the_first_paint(self):
+        with open(os.path.join(os.path.dirname(HERE), "app_template.html"), encoding="utf-8") as f:
+            links = [line for line in f if "fonts.googleapis.com/css2" in line]
+        self.assertEqual(len(links), 1)
+        for part in ('media="print"', 'onload="this.media=\'all\'"', "display=optional"):
+            self.assertIn(part, links[0])
+
+
 class EditionParse(unittest.TestCase):
     def test_old_why_box_with_bold_label(self):
         with tempfile.TemporaryDirectory() as d:
