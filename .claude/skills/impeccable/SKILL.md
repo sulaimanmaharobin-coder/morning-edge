@@ -11,7 +11,7 @@ disable-model-invocation: true
 > **Local copy note. This overrides anything below and in `reference/`.**
 > Modified from upstream: this note and `disable-model-invocation` were added.
 > This is a text-only copy: the launcher, hooks and agents are not installed (see SOURCE.md).
-> Do not run any `impeccable` command, in any form, including `scripts/impeccable` and `npx impeccable`. Do not install or download anything
+> Do not run any `impeccable` shell command, in any form, including `scripts/impeccable` and `npx impeccable`. Do not install or download anything
 > (tools, fonts, images, design catalogs) and do not call an outside or paid service unless the user says yes.
 > Where a step needs the launcher, skip it, say that you skipped it, and read the project files directly.
 > The new-design flow, automatic detector, the launcher's screenshots and live mode are not available.
