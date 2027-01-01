@@ -52,9 +52,9 @@ def protect(page, name=""):
 def lock(site):
     for folder, _, names in os.walk(site):
         for name in names:
-            if not name.endswith(".html") or name == "app.html":
-                continue
             path = os.path.join(folder, name)
+            if not name.lower().endswith((".html", ".htm")) or path == os.path.join(site, "app.html"):
+                continue
             with open(path, encoding="utf-8") as f:
                 page = f.read()
             with open(path, "w", encoding="utf-8", newline="\n") as f:

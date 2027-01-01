@@ -74,6 +74,18 @@ class EditionScripts(unittest.TestCase):
         self.assertEqual(self.allowed(out), {csp.source(s) for s in own})
         self.assertNotIn(csp.source(csp.SCRIPT.search(EVIL).group(1)), self.allowed(out))
 
+    def test_only_the_top_level_app_page_is_left_out(self):
+        import csp
+
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
+            os.mkdir(os.path.join(d, "sub"))
+            names = ["app.html", os.path.join("sub", "app.html"), "PAGE.HTML", "old.htm"]
+            for name in names:
+                _write(os.path.join(d, name), "<!doctype html>" + EVIL)
+            csp.lock(d)
+            left = [n for n in names if "Content-Security-Policy" not in _read(os.path.join(d, n))]
+        self.assertEqual(left, ["app.html"])
+
     def test_the_rule_comes_before_anything_the_page_can_run(self):
         for page in (EVIL + "<!doctype html><p>", "<!doctype html>" + EVIL, EVIL):
             out = self.lock(page)
