@@ -5,14 +5,17 @@ version: 4.13.24
 user-invocable: true
 argument-hint: "[shape · audit|critique · animate|bolder|colorize|delight|layout|overdrive|quieter|typeset · adapt|clarify|distill · harden|onboard|optimize|polish · init|document|extract|live|generate] [target]"
 license: Apache 2.0
+disable-model-invocation: true
 ---
 
 > **Local copy note. This overrides anything below and in `reference/`.**
+> Modified from upstream: this note and `disable-model-invocation` were added.
 > This is a text-only copy: the launcher, hooks and agents are not installed (see SOURCE.md).
-> Do not run `scripts/impeccable` or `npx impeccable`. Do not install or download anything
+> Do not run any `impeccable` command, in any form, including `scripts/impeccable` and `npx impeccable`. Do not install or download anything
 > (tools, fonts, images, design catalogs) and do not call an outside or paid service unless the user says yes.
 > Where a step needs the launcher, skip it, say that you skipped it, and read the project files directly.
-> The new-design flow, automatic detector, screenshots and live mode are not available.
+> The new-design flow, automatic detector, the launcher's screenshots and live mode are not available.
+> Do not create or commit PRODUCT.md, DESIGN.md or `.impeccable/` unless the user asks; this repo is public.
 
 This skill gives you the tools and permission to make design that earns the name out-of-distribution craft. Work as an award-winning design director would: production-grade code, a clear POV, a deep grasp of what the client and its users need, and exceptional craft.
 

@@ -50,8 +50,8 @@ jobs:
       - name: Build site
         run: |
           mkdir _site
-          # Site files only: the scan code, its config, the README and Claude's skills stay off the public site.
-          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name .claude ! -name _site ! -name scan ! -name README.md ! -name .gitignore -exec cp -r {} _site/ \;
+          # Site files only: the scan code, its config, the README, Claude's skills and design notes stay off the public site.
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name .claude ! -name .impeccable ! -name PRODUCT.md ! -name DESIGN.md ! -name _site ! -name scan ! -name README.md ! -name .gitignore -exec cp -r {} _site/ \;
           python scan/inject.py _site || true
           timeout 600 python scan/build_app.py _site /tmp/jev || true
           find _site -type l -delete    # the upload follows links, so none may reach the public site

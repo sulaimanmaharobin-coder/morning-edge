@@ -98,6 +98,8 @@ class Workflow(unittest.TestCase):
         yml = _read(os.path.join(ROOT, ".github", "workflows", "pages.yml"))
         self.assertIn("rm -rf /tmp/jev/.git", yml)
         self.assertIn("find _site -type l -delete", yml)
+        for name in (".claude", ".impeccable", "PRODUCT.md", "DESIGN.md"):
+            self.assertIn("! -name %s " % name, yml)
         self.assertIn("python scan/csp.py _site", yml)
 
 
