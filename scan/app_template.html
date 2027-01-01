@@ -20,7 +20,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#edf1f4,#0f1a21);--ink:light-dark(#15232d,#e3eaee);--t:light-dark(#4b5b66,#9aabb5);--x:light-dark(#00606a,#5cc4c9);--h:light-dark(#b9c5cc,#2c3d47);--box:light-dark(#e1e8ec,#172630);--bad:light-dark(#9a2a1c,#f08f7f)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{background:var(--bg);-webkit-text-size-adjust:100%}
+html{background:var(--bg);-webkit-text-size-adjust:100%;scroll-padding-bottom:calc(60px + env(safe-area-inset-bottom))}
 body{margin:0 auto;max-width:1240px;padding:18px max(16px,env(safe-area-inset-left)) calc(86px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-right));background:var(--bg);color:var(--ink);font:15px/1.45 "Public Sans",system-ui,sans-serif;overflow-wrap:anywhere;overflow-x:clip}
 a{color:inherit;text-decoration:none}a:hover{text-decoration:underline;text-underline-offset:3px}
 :focus-visible{outline:3px solid var(--x);outline-offset:2px}
@@ -53,7 +53,8 @@ li.brief details p{margin-bottom:8px}
 .row span{text-align:right}.row.hd{font-size:13px;color:var(--t);min-height:0}
 .row.cn{grid-template-columns:60px minmax(0,1fr)}.cn span{text-align:left}
 .q{padding:10px 0}
-.rg{display:grid;grid-template-columns:56px minmax(0,1fr) 72px;align-items:center;min-height:36px;font-size:14px;font-variant-numeric:tabular-nums}.rg>span:last-child{text-align:right}
+.rg{display:grid;grid-template-columns:56px minmax(0,1fr) 72px;align-items:center;min-height:36px;font-size:14px;font-variant-numeric:tabular-nums}.rg>span:nth-child(3){text-align:right}.fig{grid-column:2/-1;display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--t);padding-bottom:4px}
+.lv{display:block;font-weight:400;font-size:13px;color:var(--t)}
 .pl{position:relative;height:36px}.pl i{position:absolute;display:block}
 .pl .z0{left:50%;top:0;bottom:0;width:1px;background:currentColor;opacity:.45}
 .pl .ln{top:17px;height:2px;background:var(--x)}.pl .st{top:11px;width:4px;height:14px;margin-left:-2px;background:currentColor}
@@ -141,7 +142,7 @@ main>section{scroll-margin-top:100vh}
       return '<span class="pl" title="' + e(r.sym) + ": close " + px(r.close) + ", stop " + pct(r.stop_pct) + " below, 20-day high " + pct(r.to_hi) + ' above"><i class="z0"></i><i class="ln" style="left:' + pos(-r.stop_pct) + "%;width:" + (pos(r.to_hi) - pos(-r.stop_pct)) + '%"></i><i class="st" style="left:' + pos(-r.stop_pct) + '%"></i><i class="hi" style="left:' + pos(r.to_hi) + '%"></i></span>';
     }
     var axis = '<div class="rg"><b></b><span class="pl"><i class="tk" style="left:' + pos(-4) + '%">-4%</i><i class="tk" style="left:50%">close</i><i class="tk" style="left:' + pos(4) + '%">+4%</i></span><span class="s">Close</span></div>';
-    function ranges(rows) { return axis + rows.map(function (r) { return '<div class="rg"><b>' + e(r.sym) + "</b>" + plot(r) + "<span>" + px(r.close) + "</span></div>"; }).join("") + '<p class="ax">Bar: stop at the 50 EMA. Dot: 20-day high. Scale ±6% of the close.</p>'; }
+    function ranges(rows) { return axis + rows.map(function (r) { return '<div class="rg"><b>' + e(r.sym) + "</b>" + plot(r) + "<span>" + px(r.close) + '</span><small class="fig"><span>' + (isNum(r.stop_pct) ? "stop " + pct(r.stop_pct) + " below" : "stop n/a") + "</span><span>" + (isNum(r.to_hi) ? "high " + pct(r.to_hi) + " above" : "high n/a") + "</span></small></div>"; }).join("") + '<p class="ax">Bar: stop at the 50 EMA. Dot: 20-day high. Scale ±6% of the close.</p>'; }
     function coinSummary() {
       if (!st) return unavailable("setups");
       var h = '<p class="q">' + (strict.length ? strict.length + (strict.length > 1 ? " setups: " : " setup: ") + e(strict.map(function (r) { return r.coin + " " + (r.bias === "bullish" ? "long" : r.bias === "bearish" ? "short" : r.bias); }).join(", ")) + "." : "No setup in " + st.rows.length + (st.rows.length === 1 ? " coin." : " coins.")) + (st.failed && st.failed.length ? " " + st.failed.length + " not fetched." : "") + " ";
@@ -159,7 +160,7 @@ main>section{scroll-margin-top:100vh}
     var h = stale + '<div class="two"><section aria-label="Breakouts"><h2>';
     if (jevOk) {
       h += e(jevBreaks.length + (jevBreaks.length === 1 ? " breakout, " : " breakouts, ") + dt(barDay) + " close") + "</h2>";
-      h += jevBreaks.length ? '<div class="row hd"><b>Stock</b><span>Close</span><span>Over level</span></div>' + jevBreaks.map(function (b) { return '<div class="row" title="' + e(b.ticker) + ": level " + px(b.level) + '"><b>' + e(b.ticker) + "</b><span>" + px(b.close) + "</span><span>" + pct(up(b), true) + "</span></div>"; }).join("") : '<p class="q s">No jev-trader breakouts on the last close.</p>';
+      h += jevBreaks.length ? '<div class="row hd"><b>Stock</b><span>Close</span><span>Over level</span></div>' + jevBreaks.map(function (b) { return '<div class="row" title="' + e(b.ticker) + ": level " + px(b.level) + '"><b>' + e(b.ticker) + '<small class="lv">level ' + px(b.level) + "</small></b><span>" + px(b.close) + "</span><span>" + pct(up(b), true) + "</span></div>"; }).join("") : '<p class="q s">No jev-trader breakouts on the last close.</p>';
     } else h += "jev-trader breakouts</h2>" + (jv || (D.errors && D.errors.jev) ? '<p class="q warn">jev-trader breakouts unavailable.</p>' : '<p class="q s">jev-trader is not connected.</p>');
     h += "</section><section aria-label=\"Pre-breakouts\"><h2>";
     if (pb) {
