@@ -105,7 +105,7 @@ class Rendering(unittest.TestCase):
         self.assertIn("high 3.9% above", shown)
         self.assertIn("level 100.00", shown)
 
-    def test_focused_items_can_scroll_clear_of_the_tab_bar(self):
+    def test_page_reserves_scroll_space_for_the_tab_bar(self):
         with open(os.path.join(os.path.dirname(HERE), "app_template.html"), encoding="utf-8") as f:
             self.assertIn("scroll-padding-bottom:calc(60px + env(safe-area-inset-bottom))", f.read())
 
