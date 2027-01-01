@@ -10,6 +10,7 @@ public. A feed that fails is shown as unavailable, never guessed.
 """
 import html
 import json
+import math
 import os
 import re
 import sys
@@ -116,6 +117,15 @@ def buy_zone(rows, ranked):
     return out
 
 
+def finite(o):
+    """NaN and Infinity are not JSON: one of them in any feed would blank the whole app in the browser."""
+    if isinstance(o, float):
+        return o if math.isfinite(o) else None
+    if isinstance(o, dict):
+        return {k: finite(v) for k, v in o.items()}
+    return [finite(v) for v in o] if isinstance(o, (list, tuple)) else o
+
+
 def main():
     site = sys.argv[1]
     jev_dir = sys.argv[2] if len(sys.argv) > 2 else None
@@ -151,10 +161,11 @@ def main():
     except Exception as e:
         data["jev"], data["errors"]["jev"] = None, type(e).__name__
     tpl = open(os.path.join(HERE, "app_template.html"), encoding="utf-8").read()
-    blob = json.dumps(data, separators=(",", ":")).replace("<", "\\u003c")
+    safe = finite(data)
+    blob = json.dumps(safe, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
     open(os.path.join(site, "app.html"), "w", encoding="utf-8").write(tpl.replace("__APP_DATA__", blob))
     # The same data as plain JSON, for the installed desktop app's live refresh.
-    open(os.path.join(site, "app.json"), "w", encoding="utf-8").write(json.dumps(data, separators=(",", ":")))
+    open(os.path.join(site, "app.json"), "w", encoding="utf-8").write(json.dumps(safe, separators=(",", ":"), allow_nan=False))
     print("app.html built;", "errors:", data["errors"] or "none")
     for r in (data.get("pullback") or {}).get("all", []):  # readable in the Actions log
         print(f"buy-zone {r['kind']:6} {r['sym']:8} d20 {r['d20']:+5.1f}% rsi {r['rsi']:4.1f} "
