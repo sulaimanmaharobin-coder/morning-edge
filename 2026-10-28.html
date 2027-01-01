@@ -150,7 +150,7 @@ document.addEventListener("click", function (e) {  // in-page jumps: scroll with
 <p>The same split drives the security model. According to the interview, credentials are kept in separate vaults rather than inside the sandbox. The agent sees only a placeholder, and a proxy on egress (outbound traffic) injects the real authentication, so compromised code in the sandbox cannot read the secrets.</p>
 <p>The conversation also covers Opus 5.5. The guests say it addresses earlier verbosity problems and lowers operating costs, and that Anthropic preserves thinking blocks across conversation turns as an anti-distillation measure. They also say the company ported its Python Messages API to Rust, which they report saved 40 to 50 percent of CPU and cut latency by 10 to 20 percent with no new features.</p>
 <p>They add that a feature called &quot;Dreaming&quot; shows managed agents composed on top of other managed agents. These figures come from the guests&#x27; own account; the summary here does not include independent benchmarks.</p>
-      <div class="why-box">If you run Claude agents unattended overnight, the brain/hands split and placeholder-credential proxy is a pattern you can copy to keep API keys and exchange keys out of agent sandboxes.</div>
+      <div class="why-box">For agents that run unattended, the brain/hands split and placeholder-credential proxy is a pattern worth copying to keep API keys out of agent sandboxes.</div>
     </div>
     <p class="editor-note">Quiet day for trading sources, and X could not be read, so the edition leans on agent-engineering items.</p>
   </section>
