@@ -63,18 +63,25 @@ li.brief details p{margin-bottom:8px}
 .foot{margin-top:24px;padding-top:10px;border-top:1px solid var(--h);display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center}
 .foot a{min-height:44px;display:inline-grid;place-items:center;text-decoration:underline;text-underline-offset:3px}
 /* tables */
-.wrap{overflow-x:auto;margin:4px 0 8px}
-table{border-collapse:collapse;width:100%;font-size:14px}
+/* A table wider than the screen shades its right edge until scrolled to the end; the names stay put. */
+.wrap{overflow-x:auto;margin:4px 0 8px;background:linear-gradient(to left,var(--bg) 16px,transparent) right/28px 100% no-repeat local,linear-gradient(to left,color-mix(in srgb,var(--ink) 22%,transparent),transparent) right/16px 100% no-repeat}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
 th,td{border-bottom:1px solid var(--h);padding:8px 6px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 th{font-size:13px;color:var(--t);font-weight:400}
-th:first-child,td:first-child{text-align:left;font-weight:700}
+th:first-child,td:first-child{text-align:left;font-weight:700;position:sticky;left:0;z-index:1;background:var(--bg)}
+@media (max-width:600px){th,td{padding:8px 4px}th:first-child,td:first-child{padding-right:10px}}
 .tag{color:var(--x);font-weight:600}
 /* tabs */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--ink);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;max-width:180px;min-height:52px;background:none;border:0;border-top:3px solid transparent;color:var(--t);font:600 14px "Public Sans",sans-serif;cursor:pointer}
 nav.tabs button[aria-selected=true]{color:var(--ink);border-top-color:var(--x);font-weight:700}
 section[hidden]{display:none!important}
+/* A view's address (#stocks) is also its section's id: keep the browser from jumping past the header. */
+main>section{scroll-margin-top:100vh}
+/* A 44px touch area on headline links; padding on an inline link moves nothing. */
+@media (pointer:coarse){li.brief h3 a,.r h3 a,.two h3 a{position:relative;padding:14px 0}li.brief summary{position:relative}}
 @media (max-width:860px){.z,.two{grid-template-columns:minmax(0,1fr);gap:0}.z .l{order:2}.z .rr{order:3}h1{font-size:34px}.row{grid-template-columns:minmax(0,1fr) 80px 80px}}
+@media (min-width:861px) and (max-width:1100px){.z{grid-template-columns:240px minmax(0,1fr) 210px;gap:24px}h1{font-size:36px}}
 @media (prefers-reduced-motion:no-preference){section{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 </style></head>
 <body>
