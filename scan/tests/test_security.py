@@ -74,23 +74,36 @@ class EditionScripts(unittest.TestCase):
         self.assertEqual(self.allowed(out), {csp.source(s) for s in own})
         self.assertNotIn(csp.source(csp.SCRIPT.search(EVIL).group(1)), self.allowed(out))
 
-    def test_only_the_top_level_app_page_is_left_out(self):
+    def test_every_page_gets_a_rule_and_the_app_allows_only_the_templates_code(self):
         import csp
 
+        template = _read(csp.TEMPLATE).replace("__APP_DATA__", "{}")
+        own = [csp.source(m.group(1)) for m in csp.SCRIPT.finditer(csp.DATA_BLOCK.sub("", template))]
+        handler = csp.source("this.media='all'")
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()):
             os.mkdir(os.path.join(d, "sub"))
-            names = ["app.html", os.path.join("sub", "app.html"), "PAGE.HTML", "old.htm"]
-            for name in names:
+            app = os.path.join(d, "app.html")
+            _write(app, template.replace("</body>", EVIL + "</body>"))
+            others = [os.path.join("sub", "app.html"), "PAGE.HTML", "old.htm"]
+            for name in others:
                 _write(os.path.join(d, name), "<!doctype html>" + EVIL)
             csp.lock(d)
-            left = [n for n in names if "Content-Security-Policy" not in _read(os.path.join(d, n))]
-        self.assertEqual(left, ["app.html"])
+            csp.lock(d)  # a second run must not stack a second rule
+            built = _read(app)
+            for name in others:
+                self.assertIn("script-src 'none'", _read(os.path.join(d, name)), name)
+        self.assertEqual(built.count("Content-Security-Policy"), 1)
+        self.assertEqual(self.allowed(built), set(own) | {handler})
+        self.assertTrue(own)
+        self.assertNotIn(csp.source(csp.SCRIPT.search(EVIL).group(1)), self.allowed(built))
+        self.assertLess(built.index("Content-Security-Policy"), built.index("<script"))
 
     def test_the_rule_comes_before_anything_the_page_can_run(self):
         for page in (EVIL + "<!doctype html><p>", "<!doctype html>" + EVIL, EVIL):
             out = self.lock(page)
             self.assertLess(out.index("Content-Security-Policy"), out.index("<script"), page)
             self.assertIn("script-src 'none'", out)
+            self.assertIn("frame-src 'none'", out)
 
 
 class Workflow(unittest.TestCase):
