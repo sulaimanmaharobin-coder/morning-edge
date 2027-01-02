@@ -142,6 +142,11 @@ class Rendering(unittest.TestCase):
         for tab in ("today", "stocks", "crypto"):
             self.assertNotIn("<img", page[tab])
 
+    def test_a_failed_list_that_is_not_a_list_never_becomes_markup(self):
+        page = render(setups=dict(rows=[], failed={"length": "<img src=x>"}))
+        for tab in ("today", "crypto"):
+            self.assertNotIn("<img", page[tab])
+
     def test_edition_without_new_fields_still_renders(self):
         ed = dict(date="2026-11-20", file="2026-11-20.html", lead=dict(url="https://x.test/a", title="Lead"), dek="D",
                   byline="B", why="", briefs=[dict(url="https://x.test/b", title="B1", body="Body", why="W")], reads=[])
