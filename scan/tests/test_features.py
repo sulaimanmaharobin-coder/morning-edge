@@ -23,7 +23,7 @@ def data(storage=None, rows=None, watch=None, built="2027-01-02 05:55", edition=
 
 def render(d):
     out = subprocess.run(["node", os.path.join(HERE, "render_app.js")], input=json.dumps(d),
-                         capture_output=True, text=True, check=True)
+                         capture_output=True, text=True, encoding="utf-8", check=True)
     return json.loads(out.stdout)
 
 
@@ -105,7 +105,7 @@ class Features(unittest.TestCase):
 def press(steps, d=None, saved=None, blocked=False):
     d = d or data()
     d.pop("_storage"), d.pop("_now")
-    out = subprocess.run(["node", os.path.join(HERE, "features_app.js")], capture_output=True, text=True, check=True,
+    out = subprocess.run(["node", os.path.join(HERE, "features_app.js")], capture_output=True, text=True, encoding="utf-8", check=True,
                          input=json.dumps(dict(data=d, saved=saved, blocked=blocked, steps=steps)))
     return json.loads(out.stdout)
 

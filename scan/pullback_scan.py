@@ -35,6 +35,7 @@ ZONE = (-1.5, 2.0)   # close vs 20 EMA, % (below 0 = needs a close back above)
 WATCH_MAX = 3.0      # close up to 3% above the 20 EMA = waiting for a pullback
 TOP_N = 15           # pre-breakout rows shown in the paper
 MIN_STOP_ATR = 1.0   # stops closer than one day's ATR sit inside normal noise
+MAX_MISSING = 0.05   # up to 5% of a list may fail to load before the scan is called incomplete
 
 
 def get_json(url, tries=3):
@@ -234,7 +235,7 @@ def render(crypto, stocks, notes, stamp):
                        f'<td>{r["stop_pct"]:.1f}%</td><td>{r["stop_atr"]:.1f}</td><td>{r["to_hi"]:.1f}%</td></tr>')
         out.append('</table></div>')
     else:
-        out.append('<p>No pre-breakout setup today.</p>')
+        out.append('<p>No pre-breakout setup in what was scanned.</p>' if warnings else '<p>No pre-breakout setup today.</p>')
     if warnings:
         out.append(f'<p class="pb-note">{e(" ".join(warnings))}</p>')
     out += ['</section>', '<!-- pullback:end -->']
@@ -245,26 +246,34 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     stamp = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")
     notes, crypto, stocks = [], [], []
+    problems = []  # scans that did not finish: the app must not read their empty lists as a quiet market
     try:
         crypto, cfail = scan_crypto()
         notes.append(f"Crypto: top 50 by Crypto.com volume, closed UTC daily bars to {crypto[0]['asof'] if crypto else 'n/a'}"
                      + (f"; failed: {', '.join(cfail)}." if cfail else "."))
+        if not crypto or len(cfail) > MAX_MISSING * (len(crypto) + len(cfail)):
+            problems.append(f"Crypto scan incomplete ({len(cfail)} coins not fetched)" if cfail else "Crypto scan incomplete")
+            notes.append("Crypto prices are missing, so treat the crypto list as incomplete.")
     except Exception as e:
+        problems.append("Crypto scan failed")
         notes.append(f"Crypto scan failed ({type(e).__name__}).")
     try:
         stocks, sfail, total = scan_stocks()
         asof = max((r.get("asof", "") for r in stocks), default="n/a")
         notes.append(f"Stocks: {len(stocks)} of {total} S&P 500 names from Yahoo Finance, daily bars to {asof}"
                      + (f"; {len(sfail)} could not be fetched." if sfail else "."))
-        if total and len(stocks) < total / 2:
+        lost = total - len(stocks)  # not fetched, or too little history to judge: either way not scanned
+        if not stocks or lost > MAX_MISSING * total:
+            problems.append(f"Stock scan incomplete ({lost} of {total} not scanned)" if lost else "Stock scan incomplete")
             notes.append("Stock coverage is low today, so treat the stock list as incomplete.")
     except Exception as e:
+        problems.append("Stock scan failed")
         notes.append(f"Stock scan failed ({type(e).__name__}).")
     section = render(crypto, stocks, notes, stamp)
     with open(os.path.join(OUT, "section.html"), "w") as f:
         f.write(section)
     with open(os.path.join(OUT, "latest.json"), "w") as f:
-        json.dump(dict(scanned_sgt=stamp, notes=notes, rows=crypto + stocks), f, indent=1)
+        json.dump(dict(scanned_sgt=stamp, notes=notes, problems=problems, rows=crypto + stocks), f, indent=1)
     print(section)
 
 
