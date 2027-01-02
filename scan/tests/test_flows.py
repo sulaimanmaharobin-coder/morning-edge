@@ -460,6 +460,51 @@ class CryptoHung(Site):
         self.assertEqual(latest["problems"], ["Crypto scan incomplete (20 coins not fetched)"])
         self.assertEqual(sum("get-candlestick" in u for u in asked), 6)
 
+    def test_the_stock_list_is_already_saved_when_the_scan_is_killed(self):
+        host = SilentHost(self)
+        out = os.path.join(self.work, "out")
+        run = ("import json, sys; sys.path.insert(0, sys.argv[1]); import pullback_scan as s; "
+               "s.CDC, s.OUT, rows = sys.argv[2], sys.argv[3], json.loads(sys.argv[4]); "
+               "s.scan_stocks = lambda: (rows, [], len(rows)); s.main()")
+        p = subprocess.Popen([sys.executable, "-c", run, SCAN, host.url, out, json.dumps(ROWS)],
+                             env=dict(os.environ, no_proxy="127.0.0.1"),
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            end = time.monotonic() + 30
+            while not host.held and time.monotonic() < end:
+                time.sleep(0.05)
+            self.assertTrue(host.held, "the scan never asked Crypto.com")
+        finally:
+            p.kill()  # what the step's 15 minute limit does
+            p.wait()
+        with open(os.path.join(out, "latest.json"), encoding="utf-8") as f:
+            latest = json.load(f)
+        self.assertEqual([r["sym"] for r in latest["rows"]], ["AAA", "BBB"])
+        self.assertEqual(latest["problems"], ["Crypto scan failed"])
+        with open(os.path.join(out, "section.html"), encoding="utf-8") as f:
+            section = f.read()
+        self.assertIn(">AAA<", section)
+        self.assertIn("Crypto scan failed", section)
+
+    def test_only_requests_to_crypto_com_with_no_reply_count_toward_the_limit(self):
+        asked = []
+
+        def urlopen(req, timeout):
+            url = getattr(req, "full_url", req)
+            asked.append(url)
+            if url.startswith(crypto_feeds.CDC):  # a quick refusal, not a hang
+                raise urllib.error.HTTPError(url, 429, "slow down", {}, None)
+            raise urllib.error.URLError(TimeoutError("timed out"))
+
+        with mock.patch.object(pullback_scan, "cdc_timeouts", 0), mock.patch.object(time, "sleep"), \
+                mock.patch.object(pullback_scan.urllib.request, "urlopen", urlopen):
+            crypto_feeds.watchlist_setups()
+            for _ in range(10):  # Yahoo timing out is not Crypto.com going quiet
+                with self.assertRaises(urllib.error.URLError):
+                    pullback_scan.read_json("https://query1.finance.yahoo.com/x")
+            self.assertEqual(pullback_scan.cdc_timeouts, 0)
+        self.assertEqual(len(asked), 24 + 10)  # six coins, two pairs, two tries; nothing was cut off
+
     def test_a_few_unanswered_requests_do_not_stop_the_run(self):
         urlopen, asked = self.answer(lambda url, nth: nth <= 5)
         with mock.patch.object(pullback_scan, "cdc_timeouts", 0), mock.patch.object(time, "sleep"), \

@@ -172,6 +172,7 @@ def main():
         data["setups"] = dict(rows=rows, failed=failed)
     except Exception as e:
         data["setups"], data["errors"]["setups"] = None, type(e).__name__
+    publish(site, data)  # keeps the watchlist if the job is stopped during the longer EMA scan
     try:
         rows, skipped = crypto_feeds.breakout_scan()
         data["breakouts"] = dict(rows=rows, skipped=skipped)
