@@ -50,10 +50,10 @@ li.brief details p{margin-bottom:8px}
 /* app view */
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 90px 90px;gap:12px;padding:9px 0;min-height:44px;align-items:center;border-bottom:1px solid var(--h);font-variant-numeric:tabular-nums}
-.row span{text-align:right}.row.hd{font-size:13px;color:var(--t);min-height:0}
+.row span{text-align:right}.row.tg{grid-template-columns:minmax(0,1fr) 150px 56px!important;padding:5px 0}.row.tg .sh{white-space:nowrap}.row.hd{font-size:13px;color:var(--t);min-height:0}
 .row.cn{grid-template-columns:60px minmax(0,1fr)}.cn span{text-align:left}
 .q{padding:10px 0}
-.rg{display:grid;grid-template-columns:56px minmax(0,1fr) 72px;align-items:center;min-height:36px;font-size:14px;font-variant-numeric:tabular-nums}.rg>span:nth-child(3){text-align:right}.fig{grid-column:2/-1;display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--t);padding-bottom:4px}
+.rg{display:grid;grid-template-columns:56px minmax(0,1fr) 72px;align-items:center;min-height:36px;padding:3px 0;font-size:14px;font-variant-numeric:tabular-nums}.rg>span:nth-child(3){text-align:right}.fig{grid-column:2/-1;display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--t);padding-bottom:4px}
 .lv{display:block;font-weight:400;font-size:13px;color:var(--t)}
 .pl{position:relative;height:36px}.pl i{position:absolute;display:block}
 .pl .z0{left:50%;top:0;bottom:0;width:1px;background:currentColor;opacity:.45}
@@ -70,8 +70,25 @@ table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}
 th,td{border-bottom:1px solid var(--h);padding:8px 6px;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 th{font-size:13px;color:var(--t);font-weight:400}
 th:first-child,td:first-child{text-align:left;font-weight:700;position:sticky;left:0;z-index:1;background:var(--bg)}
-@media (max-width:600px){th,td{padding:8px 4px}th:first-child,td:first-child{padding-right:10px}}
+@media (max-width:600px){table{font-size:13px}th,td{padding:8px 3px}th{font-size:12px;white-space:normal;overflow-wrap:normal;word-break:normal;vertical-align:bottom}th:first-child,td:first-child{padding-right:6px}}
 .tag{color:var(--x);font-weight:600}
+.find{display:block;width:100%;max-width:420px;min-height:44px;margin-top:10px;padding:0 12px;border:1px solid var(--h);background:var(--box);color:var(--ink);font:400 16px "Public Sans",sans-serif}
+#found .hit{background:var(--box);border-left:3px solid var(--x);padding:8px 12px;margin-top:14px}#found .hit p{font-size:14px;margin-top:3px}
+.pin{min-height:44px;padding:0 14px;border:1px solid var(--h);background:none;color:var(--x);font:600 14px "Public Sans",sans-serif;cursor:pointer;margin-top:8px}
+.pinned{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:6px 0;border-bottom:1px solid var(--h);font-size:14px}.pinned p{color:var(--t)}.pinned .pin{flex:none;margin:0}
+.tick{flex:none;width:44px;height:44px;border:0;background:none;cursor:pointer;padding:0;display:grid;place-items:center}.tick i{display:grid;place-items:center;width:24px;height:24px;border:1.5px solid var(--t);border-radius:50%;font-style:normal;font-size:14px;color:transparent}.tick[aria-pressed=true] i{background:var(--x);border-color:var(--x);color:var(--bg)}
+li.brief{grid-template-columns:24px minmax(0,1fr) 44px!important}.r{display:grid;grid-template-columns:minmax(0,1fr) 44px;align-items:start}.seen h3,.seen h1{opacity:.55}.readline{margin-top:12px;font-weight:600;color:var(--x)}
+.ages{margin-top:10px;font-size:13px;color:var(--t)}.ages span{white-space:nowrap}.ages b{font-weight:600;color:var(--ink)}.ages .warn,.ages .warn b{color:var(--bad)}
+.say{min-height:44px;padding:0 14px;border:1px solid var(--h);background:none;color:var(--x);font:600 14px "Public Sans",sans-serif;cursor:pointer}.head{align-items:center!important}.btns{display:flex;gap:8px;margin-left:auto}.find[hidden]{display:none}@media (max-width:600px){.head #dl{order:3;width:100%}}
+.risk{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--t);margin:4px 0}.risk input{width:96px;min-height:44px;padding:0 8px;border:1px solid var(--h);background:var(--box);color:var(--ink);font:600 16px "Public Sans",sans-serif}
+.sh{display:block;font-style:normal;font-size:12px;color:var(--x);font-weight:600}.sh.s2{color:var(--t);font-weight:400;white-space:nowrap}.sh.warn{color:var(--bad)}
+.editing .sh:not(.warn),.editing #found,.editing .pinned p,.editing .sized td:nth-child(4),.editing .sized td:nth-child(5){visibility:hidden}
+.editing .risk span{font-size:0}.editing .risk span::after{content:"Tap Done, or outside the box, to update the share sizes.";font-size:13px}
+h3 a.c{display:inline-block;padding:0!important;min-height:44px;line-height:44px}
+a.c{text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--x) 55%,transparent);text-underline-offset:4px}
+@media (pointer:coarse){a.c{position:relative;padding:12px 0}}
+.nw{display:inline-block;margin-left:6px;padding:0 4px;border:1px solid var(--x);color:var(--x);font:700 11px/1.35 "Public Sans",sans-serif;vertical-align:1px}
+.rg .nw{display:table;margin:4px 0 0}
 /* tabs */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--ink);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav.tabs button{flex:1;max-width:180px;min-height:52px;background:none;border:0;border-top:3px solid transparent;color:var(--t);font:600 14px "Public Sans",sans-serif;cursor:pointer}
@@ -86,8 +103,10 @@ main>section{scroll-margin-top:100vh}
 @media (prefers-reduced-motion:no-preference){section{animation:in .18s ease-out}@keyframes in{from{opacity:0;transform:translateY(4px)}}}
 </style></head>
 <body>
-<div class="head"><span class="name">Morning Edge</span><span class="s" id="dl"></span></div>
+<div class="head"><span class="name">Morning Edge</span><span class="s" id="dl"></span><span class="btns"><button class="say findbtn" type="button" aria-expanded="false">Find</button><button class="say speak" type="button" hidden>Listen</button></span></div>
 <div id="live" class="s" hidden></div>
+<input class="find" hidden type="search" placeholder="Find a ticker or coin in every list" aria-label="Find a ticker or coin in every list" autocomplete="off" autocapitalize="characters" spellcheck="false">
+<div id="found" aria-live="polite"></div>
 <main>
   <section id="today" role="tabpanel"></section>
   <section id="paper" role="tabpanel" hidden></section>
@@ -119,7 +138,42 @@ main>section{scroll-margin-top:100vh}
   function sgtNow() { return new Date(Date.now() + 8 * 3600e3); }
   function pos(v) { v = isNum(v) ? v : 0; return Math.max(2, Math.min(98, 50 + v / 6 * 50)); }
 
+  // "New since your last look": the names of the last two scans are kept on this device only.
+  var SEEN = "morning-edge-seen";
+  function sinceLast(stamp, names) {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(SEEN) || "null"); } catch (x) {}
+    if (!s || !s.cur || !Array.isArray(s.cur.names)) s = {cur: {stamp: stamp, names: names}, prev: null};
+    else if ((stamp > String(s.cur.stamp || "") || String(s.cur.stamp || "|").charAt(0) === "|") && names.slice().sort().join() !== s.cur.names.slice().sort().join()) s = {cur: {stamp: stamp, names: names}, prev: s.cur};
+    try { localStorage.setItem(SEEN, JSON.stringify(s)); } catch (x) {}
+    var old = s.prev && Array.isArray(s.prev.names) ? s.prev.names : null;
+    return function (n) { return !!old && old.indexOf(n) < 0; };
+  }
+
+  // A name opens its daily chart on TradingView.
+  function chart(sym, pair) {
+    var s = pair ? "CRYPTOCOM:" + sym + pair : String(sym).replace("-", ".");
+    return '<a class="c" href="https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(s) + '" target="_blank" rel="noopener">' + e(sym) + "</a>";
+  }
+
+  // Share size for a chosen risk. The amount is typed by the reader and kept on this device only.
+  var RISK = "morning-edge-risk";
+  var typed; // what was typed in this visit, for a browser that will not save it
+  // Only a clearly written number counts: "100", "12.5", "1,000". A guess at "12,5" could size ten times too big.
+  var NUMBER = /^(([1-9]\d{0,2}(,\d{3})+|\d+)(\.\d*)?|\.\d+)$/;
+  function riskText() { var v = typed; if (v === undefined) try { v = localStorage.getItem(RISK); } catch (x) {} return v == null ? "" : String(v); }
+  function risk() { var t = drawnRisk.trim(), v = NUMBER.test(t) ? parseFloat(t.replace(/,/g, "")) : NaN; return v > 0 && isFinite(v) ? v : null; }
+  function keepRisk(v) { typed = v; try { localStorage.setItem(RISK, v); } catch (x) {} }
+  function shares(r, entry) { var v = risk(), p = entry || r.close; return v && isNum(p) && isNum(r.e50) && p > r.e50 && r.kind !== "crypto" ? Math.floor(v / (p - r.e50)) : null; }
+  var drawnRisk = ""; // the amount the sizes on screen were worked out with
+  function editing(on) { var b = document.body; if (b && b.classList) b.classList.toggle("editing", on); }
+  function riskBox() {
+    var v = risk(), text = drawnRisk;
+    return '<label class="risk">My risk per trade, US$ <input class="riskin" type="text" inputmode="decimal" autocomplete="off" value="' + e(text) + '" placeholder="e.g. 50"><span>' + (v ? "Shares = risk ÷ (close − stop), for a buy at the last close; buy higher and you need fewer. The exit waits for a daily close below the stop, so a loss can be larger than your risk." : text.trim() ? '<b class="warn">No share sizes: type the amount like 100, 12.5 or 1,000.</b>' : "Enter it to see share sizes. Saved on this device only.") + "</span></label>";
+  }
+
   function render(D) {
+    drawnRisk = riskText();
     function unavailable(name) { return '<p class="q s">' + e(name) + " is unavailable in this build" + (D.errors && D.errors[name] ? " (" + e(D.errors[name]) + ")" : "") + ".</p>"; }
     var today = sgtNow().toISOString().slice(0, 10);
     var ed = D.edition, pb = D.pullback, st = D.setups, bo = D.breakouts, jv = D.jev;
@@ -130,8 +184,13 @@ main>section{scroll-margin-top:100vh}
     var jevBreaks = jevOk ? ["prebreak", "growth"].reduce(function (a, k) { return a.concat(jv[k].breakouts.filter(function (b) { return b.day === jv[k].bar_day; })); }, []) : [];
     function up(b) { return isNum(b.close) && isNum(b.level) && b.level ? (b.close / b.level - 1) * 100 : null; }
     jevBreaks.sort(function (x, y) { return (up(y) || 0) - (up(x) || 0); });
+    var preAll = pb ? (pb.all || pb.rows).filter(function (r) { return r.pre_breakout !== false; }) : [];
+    // Only a complete pair of feeds is remembered, so a failed feed never makes every name look new.
+    var isNew = jevOk && pb ? sinceLast(String(barDay || "") + "|" + String(pb.scanned || ""), jevBreaks.map(function (b) { return "b:" + b.ticker; }).concat(preAll.map(function (r) { return "p:" + r.sym; }))) : function () { return false; };
+    function mark(n) { return isNew(n) ? '<span class="nw">new</span>' : ""; }
+    function newCount(ns) { var c = ns.filter(isNew).length; return c ? ", " + c + " new" : ""; }
 
-    document.getElementById("dl").textContent = sgtNow().toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}) + " · updated " + builtAt(D) + " SGT";
+    document.getElementById("dl").textContent = sgtNow().toLocaleDateString("en-GB", {weekday: "short", day: "numeric", month: "short", year: "numeric", timeZone: "UTC"}) + " · data built " + builtAt(D) + " SGT";
     function builtAt(x) { var b = String(x.built || ""); return (b.slice(0, 10) === today ? "" : dt(b) + " ") + b.slice(11); }
     var stale = ed && ed.date < today ? '<p class="box">Today\'s paper has not arrived yet. Showing the edition of ' + e(dt(ed.date)) + ".</p>" : "";
     var lead = ed && ed.lead ? ed.lead : null;
@@ -141,15 +200,15 @@ main>section{scroll-margin-top:100vh}
     function plot(r) {
       return '<span class="pl" title="' + e(r.sym) + ": close " + px(r.close) + ", stop " + pct(r.stop_pct) + " below, 20-day high " + pct(r.to_hi) + ' above"><i class="z0"></i><i class="ln" style="left:' + pos(-r.stop_pct) + "%;width:" + (pos(r.to_hi) - pos(-r.stop_pct)) + '%"></i><i class="st" style="left:' + pos(-r.stop_pct) + '%"></i><i class="hi" style="left:' + pos(r.to_hi) + '%"></i></span>';
     }
-    var axis = '<div class="rg"><b></b><span class="pl"><i class="tk" style="left:' + pos(-4) + '%">-4%</i><i class="tk" style="left:50%">close</i><i class="tk" style="left:' + pos(4) + '%">+4%</i></span><span class="s">Close</span></div>';
-    function ranges(rows) { return axis + rows.map(function (r) { return '<div class="rg"><b>' + e(r.sym) + "</b>" + plot(r) + "<span>" + px(r.close) + '</span><small class="fig"><span>' + (isNum(r.stop_pct) ? "stop " + pct(r.stop_pct) + " below" : "stop n/a") + "</span><span>" + (isNum(r.to_hi) ? "high " + pct(r.to_hi) + " above" : "high n/a") + "</span></small></div>"; }).join("") + '<p class="ax">Bar: stop at the 50 EMA. Dot: 20-day high. Scale ±6% of the close.</p>'; }
+    var axis = '<div class="rg"><b></b><span class="pl"><i class="tk" style="left:' + pos(-4) + '%">-4%</i><i class="tk" style="left:50%">last</i><i class="tk" style="left:' + pos(4) + '%">+4%</i></span><span class="s">Close</span></div>';
+    function ranges(rows) { return axis + rows.map(function (r) { return '<div class="rg"><b>' + chart(r.sym, r.kind === "crypto" && "USD") + mark("p:" + r.sym) + "</b>" + plot(r) + "<span>" + px(r.close) + (shares(r) === null ? "" : '<i class="sh">' + shares(r).toLocaleString("en-US") + ' sh</i><i class="sh s2">stop ' + px(r.e50) + "</i>") + '</span><small class="fig"><span>' + (isNum(r.stop_pct) ? "stop " + pct(r.stop_pct) + " below" : "stop n/a") + "</span><span>" + (isNum(r.to_hi) ? "high " + pct(r.to_hi) + " above" : "high n/a") + "</span></small></div>"; }).join("") + '<p class="ax">Bar: stop at the 50 EMA. Dot: 20-day high. Bars end at ±6% of the close. Stops of 1 ATR or more only.' + (rows.some(function (r) { return isNew("p:" + r.sym); }) ? " New: added when the list last changed." : "") + '</p>'; }
     function coinSummary() {
       if (!st) return unavailable("setups");
-      var h = '<p class="q">' + (strict.length ? strict.length + (strict.length > 1 ? " setups: " : " setup: ") + e(strict.map(function (r) { return r.coin + " " + (r.bias === "bullish" ? "long" : r.bias === "bearish" ? "short" : r.bias); }).join(", ")) + "." : "No setup in " + st.rows.length + (st.rows.length === 1 ? " coin." : " coins.")) + (st.failed && st.failed.length ? " " + st.failed.length + " not fetched." : "") + " ";
-      h += !bo ? "EMA scan unavailable." : fresh.length ? fresh.length + " fresh EMA " + (fresh.length > 1 ? "crosses: " : "cross: ") + e(fresh.map(function (r) { return r.coin; }).join(", ")) + "." : "No fresh EMA cross.";
+      var h = '<p class="q">' + (strict.length ? strict.length + (strict.length > 1 ? " setups: " : " setup: ") + strict.map(function (r) { return chart(r.coin, "USDT") + " " + e(r.bias === "bullish" ? "long" : r.bias === "bearish" ? "short" : r.bias); }).join(", ") + "." : "No setup in " + st.rows.length + (st.rows.length === 1 ? " coin." : " coins.")) + (st.failed && st.failed.length ? " " + st.failed.length + " not fetched." : "") + " ";
+      h += !bo ? "EMA scan unavailable." : fresh.length ? fresh.length + " fresh EMA " + (fresh.length > 1 ? "crosses: " : "cross: ") + fresh.map(function (r) { return chart(r.coin, "USD"); }).join(", ") + "." : "No fresh EMA cross.";
       h += "</p>";
       var miss = st.rows.filter(function (r) { return !r.strict; });
-      if (miss.length) h += "<details><summary>Why not</summary>" + miss.map(function (r) { return '<div class="row cn"><b>' + e(r.coin) + "</b><span>" + e(r.missing) + "</span></div>"; }).join("") + "</details>";
+      if (miss.length) h += "<details><summary>Why not</summary>" + miss.map(function (r) { return '<div class="row cn"><b>' + chart(r.coin, "USDT") + "</b><span>" + e(r.missing) + "</span></div>"; }).join("") + "</details>";
       return h;
     }
     function foot() {
@@ -157,15 +216,16 @@ main>section{scroll-margin-top:100vh}
     }
 
     // Today
-    var h = stale + '<div class="two"><section aria-label="Breakouts"><h2>';
+    var h = stale + ages(D) + pinned(D) + '<div class="two"><section aria-label="Breakouts"><h2>';
     if (jevOk) {
-      h += e(jevBreaks.length + (jevBreaks.length === 1 ? " breakout, " : " breakouts, ") + dt(barDay) + " close") + "</h2>";
-      h += jevBreaks.length ? '<div class="row hd"><b>Stock</b><span>Close</span><span>Over level</span></div>' + jevBreaks.map(function (b) { return '<div class="row" title="' + e(b.ticker) + ": level " + px(b.level) + '"><b>' + e(b.ticker) + '<small class="lv">level ' + px(b.level) + "</small></b><span>" + px(b.close) + "</span><span>" + pct(up(b), true) + "</span></div>"; }).join("") : '<p class="q s">No jev-trader breakouts on the last close.</p>';
+      h += e(jevBreaks.length + (jevBreaks.length === 1 ? " breakout, " : " breakouts, ") + dt(barDay) + " close" + newCount(jevBreaks.map(function (b) { return "b:" + b.ticker; }))) + "</h2>";
+      h += jevBreaks.length ? '<div class="row hd"><b>Stock</b><span>Close</span><span>Over level</span></div>' + jevBreaks.map(function (b) { return '<div class="row" title="' + e(b.ticker) + ": level " + px(b.level) + '"><b>' + chart(b.ticker) + mark("b:" + b.ticker) + '<small class="lv">level ' + px(b.level) + "</small></b><span>" + px(b.close) + "</span><span>" + pct(up(b), true) + "</span></div>"; }).join("") : '<p class="q s">No jev-trader breakouts on the last close.</p>';
     } else h += "jev-trader breakouts</h2>" + (jv || (D.errors && D.errors.jev) ? '<p class="q warn">jev-trader breakouts unavailable.</p>' : '<p class="q s">jev-trader is not connected.</p>');
-    h += "</section><section aria-label=\"Pre-breakouts\"><h2>";
+    h += triggers(D, function (sym) { return mark("p:" + sym); }) + "</section><section aria-label=\"Pre-breakouts\"><h2>";
     if (pb) {
       var top = pb.rows.slice(0, 8);
-      h += e(pb.total + " pre-breakouts, " + top.length + " tightest stops of 1 ATR or more") + "</h2>" + (top.length ? ranges(top) : '<p class="q s">None after the one-ATR filter.</p>');
+      var fresh1 = preAll.filter(function (r) { return isNew("p:" + r.sym); }).length;
+      h += e(pb.total + " pre-breakouts" + (fresh1 ? " (" + fresh1 + " new)" : "") + ", tightest " + top.length + " by ATR") + "</h2>" + (top.length ? riskBox() + ranges(top) : '<p class="q s">None after the one-ATR filter.</p>');
     } else h += "Pre-breakouts</h2>" + unavailable("pullback");
     h += '</section></div><div class="two"><section><h2>Crypto</h2>' + coinSummary() + "</section><section><h2>Top story</h2>";
     h += lead ? "<h3>" + link(lead.url, lead.title) + '</h3><p class="s">' + e(leadSrc) + "</p>" + (ed.why ? '<p style="margin-top:8px">' + e(ed.why) + "</p>" : "") : unavailable("edition");
@@ -175,16 +235,18 @@ main>section{scroll-margin-top:100vh}
     // Paper: three zones
     if (!ed) h = unavailable("edition");
     else {
-      h = stale + '<div class="z"><section class="l"><h2>In brief</h2><ol>' + ed.briefs.map(function (b, i) {
-        return '<li class="brief"><b>' + (i + 1) + "</b><div><h3>" + link(b.url, b.title) + "</h3>" + (b.src ? '<p class="s">' + e(b.src) + "</p>" : "") + "<details><summary>Why it matters</summary>" + (b.why ? "<p>" + e(b.why) + "</p>" : "") + "<p>" + e(b.body) + "</p></details></div></li>";
+      var got = readList(ed.date), all = (lead ? [lead] : []).concat(ed.briefs, ed.reads).filter(function (x) { return safe(x.url); }), done = all.filter(function (x) { return got.indexOf(x.url) >= 0; }).length;
+      function has(url) { return got.indexOf(url) >= 0; }
+      h = stale + (all.length ? '<p class="readline">' + (done === all.length ? "All " + all.length + " read. You are done with this edition." : done + " of " + all.length + " read. Tick each story as you finish it.") + "</p>" : "") + '<div class="z"><section class="l"><h2>In brief</h2><ol>' + ed.briefs.map(function (b, i) {
+        return '<li class="brief' + (has(b.url) ? " seen" : "") + '"><b>' + (i + 1) + "</b><div><h3>" + link(b.url, b.title) + "</h3>" + (b.src ? '<p class="s">' + e(b.src) + "</p>" : "") + "<details><summary>Why it matters</summary>" + (b.why ? "<p>" + e(b.why) + "</p>" : "") + "<p>" + e(b.body) + "</p></details></div>" + tick(b.url, has(b.url)) + "</li>";
       }).join("") + "</ol></section><section>";
       if (lead) {
         var story = ed.story || [];
-        h += "<h1>" + link(lead.url, lead.title) + "</h1>" + (ed.why ? '<p class="why">' + e(ed.why) + "</p>" : "") + '<p class="dek">' + e(ed.dek) + '</p><p class="s">' + e(leadSrc) + "</p>";
+        h += '<div class="' + (has(lead.url) ? "seen" : "") + '"><h1>' + link(lead.url, lead.title) + "</h1></div>" + (ed.why ? '<p class="why">' + e(ed.why) + "</p>" : "") + '<p class="dek">' + e(ed.dek) + '</p><div style="display:flex;align-items:center;justify-content:space-between;gap:12px"><p class="s">' + e(leadSrc) + "</p>" + tick(lead.url, has(lead.url)) + "</div>";
         if (story.length) h += '<div class="fill"><p>' + e(story[0]) + "</p></div>" + (story.length > 1 ? '<details class="story"><summary>Full story</summary>' + story.slice(1).map(function (p) { return "<p>" + e(p) + "</p>"; }).join("") + "</details>" : "");
       }
       if (ed.note) h += '<p class="s" style="margin-top:14px">' + e(ed.note) + "</p>";
-      h += '</section><section class="rr"><h2>Read in full</h2>' + ed.reads.map(function (r) { return '<div class="r"><h3>' + link(r.url, r.title) + '</h3><p class="s">' + e(clean(r.src)) + "</p><p>" + e(r.why) + "</p></div>"; }).join("") + "</section></div>";
+      h += '</section><section class="rr"><h2>Read in full</h2>' + ed.reads.map(function (r) { return '<div class="r' + (has(r.url) ? " seen" : "") + '"><div><h3>' + link(r.url, r.title) + '</h3><p class="s">' + e(clean(r.src)) + "</p><p>" + e(r.why) + "</p></div>" + tick(r.url, has(r.url)) + "</div>"; }).join("") + "</section></div>";
       var eds = ed.editions && ed.editions.length ? ed.editions : [ed.date];
       h += '<nav class="eds" aria-label="Editions">' + eds.map(function (x) { return '<a href="' + e(SITE + x + ".html") + '" target="_blank" rel="noopener"' + (x === ed.date ? ' class="on"' : "") + ">" + e(dt(x)) + "</a>"; }).join("") + "</nav>";
     }
@@ -195,9 +257,12 @@ main>section{scroll-margin-top:100vh}
     if (!pb) h += unavailable("pullback");
     else {
       h += '<p class="q s">' + e(pb.total) + " pre-breakout setups, " + e(pb.noise) + " left out with a stop inside one ATR. Ranked by stop distance in ATR. Scanned " + e(pb.scanned) + " SGT.</p>";
-      h += table(["Name", "Close", "vs 20 EMA", "RSI", "Stop", "Risk", "ATR", "To high"], pb.rows.map(function (r) {
-        return tr([e(r.sym), px(r.close), pct(r.d20, true), num(r.rsi, 1), px(r.e50), pct(r.stop_pct), num(r.stop_atr, 1), pct(r.to_hi)]);
-      }));
+      var sized = risk() !== null;
+      var asof = pb.rows.map(function (r) { return r.asof; }).filter(Boolean).sort()[0];
+      h += riskBox() + (asof ? '<p class="s">Prices are the ' + e(dt(asof)) + " close.</p>" : "") + (sized ? '<div class="sized">' : "<div>") + table(["Name", "Close", "Stop"].concat(sized ? ["Shares", "Cost US$"] : [], ["Risk", "To high", "RSI", "vs 20 EMA", "ATR"]), pb.rows.map(function (r) {
+        var n = shares(r), size = sized ? [n === null ? "n/a" : n.toLocaleString("en-US"), n === null ? "n/a" : Math.round(n * r.close).toLocaleString("en-US")] : [];
+        return tr([chart(r.sym, r.kind === "crypto" && "USD") + mark("p:" + r.sym), px(r.close), px(r.e50)].concat(size, [pct(r.stop_pct), pct(r.to_hi), num(r.rsi, 1), pct(r.d20, true), num(r.stop_atr, 1)]));
+      })) + "</div>";
       if (pb.rows.length) h += "<details><summary>Stop-to-high chart</summary>" + ranges(pb.rows) + "</details>";
       if (pb.all && pb.all.length) {
         h += "<details><summary>Full buy zone, crypto and stocks (" + pb.all.length + ")</summary>";
@@ -207,7 +272,7 @@ main>section{scroll-margin-top:100vh}
           if (r.pre_breakout) flags.push("pre");
           if (isNum(r.stop_atr) && r.stop_atr < 1) flags.push("&lt;1 ATR");
           if (isNum(r.d20) && r.d20 < 0) flags.push("close");
-          return tr([e(r.sym) + (r.kind === "crypto" ? ' <span class="s">crypto</span>' : ""), flags.join(" · "), pct(r.d20, true), num(r.stop_atr, 1), pct(r.to_hi), num(r.rsi, 1), pct(r.stop_pct), px(r.close)]);
+          return tr([chart(r.sym, r.kind === "crypto" && "USD") + (r.pre_breakout ? mark("p:" + r.sym) : "") + (r.kind === "crypto" ? ' <span class="s">crypto</span>' : ""), flags.join(" · "), pct(r.d20, true), num(r.stop_atr, 1), pct(r.to_hi), num(r.rsi, 1), pct(r.stop_pct), px(r.close)]);
         }));
         h += "</details>";
       }
@@ -220,11 +285,11 @@ main>section{scroll-margin-top:100vh}
       ["prebreak", "growth"].forEach(function (k) {
         var s = jv[k] || {}, name = k === "prebreak" ? "Pre-breakout sleeve" : "Growth sleeve";
         h += '<h3 style="margin-top:14px">' + name + '</h3><p class="s">Scanned ' + e(s.scanned || "n/a") + ", newest bar " + e(s.bar_day || "n/a") + ".</p>";
-        h += !s.breakouts ? '<p class="q warn">Breakouts unavailable.</p>' : s.breakouts.length ? table(["Breakout", "Close", "Level", "Above", "Vol ×", "Rev YoY", "Day"], s.breakouts.map(function (b) {
-          return tr([e(b.ticker), px(b.close), px(b.level), pct(up(b), true), num(b.vol_ratio, 2), isNum(b.rev_yoy) ? pct(b.rev_yoy * 100) : "n/a", e(b.day)]);
+        h += !s.breakouts ? '<p class="q warn">Breakouts unavailable.</p>' : s.breakouts.length ? table(["Breakout", "Day", "Close", "Level", "Above", "Vol ×", "Rev YoY"], s.breakouts.map(function (b) {
+          return tr([chart(b.ticker), e(dt(b.day)), px(b.close), px(b.level), pct(up(b), true), num(b.vol_ratio, 2), isNum(b.rev_yoy) ? pct(b.rev_yoy * 100) : "n/a"]);
         })) : '<p class="q s">No breakouts.</p>';
         if (!s.watch) h += '<p class="q warn">Watch list unavailable.</p>';
-        else if (s.watch.length) h += "<details><summary>Watch list (" + s.watch.length + "), breakout levels</summary>" + table(["Watch", "Level", "Rev YoY"], s.watch.map(function (w) { return tr([e(w.ticker), px(w.level), isNum(w.rev_yoy) ? pct(w.rev_yoy * 100) : "n/a"]); })) + "</details>";
+        else if (s.watch.length) h += "<details><summary>Watch list (" + s.watch.length + "), breakout levels</summary>" + table(["Watch", "Level", "Rev YoY"], s.watch.map(function (w) { return tr([chart(w.ticker), px(w.level), isNum(w.rev_yoy) ? pct(w.rev_yoy * 100) : "n/a"]); })) + "</details>";
       });
       h += '<p class="s" style="margin-top:10px">Paper trades only. The pre-breakout rule\'s 2-year backtest was losing (profit factor 0.84).</p>';
     }
@@ -237,7 +302,7 @@ main>section{scroll-margin-top:100vh}
       h += coinSummary();
       h += table(["Coin", "Bias", "Entry", "Stop", "Target", "RR", "RSI", "4H"], st.rows.map(function (r) {
         var b = r.bias === "bullish" ? '<span class="tag">long</span>' : r.bias === "bearish" ? '<span class="warn">short</span>' : "neutral";
-        return tr([e(r.coin) + (r.strict ? ' <span class="tag">setup</span>' : ""), b, px(r.entry), px(r.stop), px(r.target), num(r.rr, 1), num(r.rsi, 1), e(r.structure)]);
+        return tr([chart(r.coin, "USDT") + (r.strict ? ' <span class="tag">setup</span>' : ""), b, px(r.entry), px(r.stop), px(r.target), num(r.rr, 1), num(r.rsi, 1), e(r.structure)]);
       }));
       h += '<details><summary>Rules</summary><p class="s">Bullish: 1D close above 1D EMA50, daily RSI 45 to 70, higher highs and higher lows on 4H. Bearish: close below EMA50, RSI 45 or less, lower highs and lower lows on 4H. Long stop = latest 4H swing low minus 0.5 × 4H ATR; target = nearest daily swing high. A setup needs RR of 2 or more. Risk at most 1% of the portfolio per trade. Check for US CPI, FOMC and weekend thin liquidity before acting.' + (st.failed && st.failed.length ? " Failed to fetch: " + e(st.failed.join(", ")) + "." : "") + "</p></details>";
     }
@@ -247,7 +312,7 @@ main>section{scroll-margin-top:100vh}
       ["FRESH-CROSS", "NEAR-CROSS", "IN-TREND", "CHASING", "QUIET-SETUP"].forEach(function (lab) {
         var rs = bo.rows.filter(function (r) { return r.label === lab; });
         var body = rs.length ? table(["Coin", "EMA gap", "Cross", "vs SMA200", "7d", "14d range", "Vol $K"], rs.map(function (r) {
-          return tr([e(r.coin) + (r.thin ? ' <span class="s">thin</span>' : ""), pct(r.gap, true), isNum(r.cross_days) ? r.cross_days + "d" : "n/a", pct(r.vs_sma200, true), pct(r.d7, true), pct(r.range14), isNum(r.vol_k) ? r.vol_k.toLocaleString("en-US") : "n/a"]);
+          return tr([chart(r.coin, "USD") + (r.thin ? ' <span class="s">thin</span>' : ""), pct(r.gap, true), isNum(r.cross_days) ? r.cross_days + "d" : "n/a", pct(r.vs_sma200, true), pct(r.d7, true), pct(r.range14), isNum(r.vol_k) ? r.vol_k.toLocaleString("en-US") : "n/a"]);
         })) : '<p class="q s">None.</p>';
         h += lab === "FRESH-CROSS" || lab === "NEAR-CROSS" ? '<h3 style="margin-top:14px">' + lab + " (" + rs.length + ")</h3>" + body : "<details><summary>" + lab + " (" + rs.length + ")</summary>" + body + "</details>";
       });
@@ -255,6 +320,155 @@ main>section{scroll-margin-top:100vh}
     }
     document.getElementById("crypto").innerHTML = h + foot();
   }
+
+  if (document.addEventListener) document.addEventListener("change", function (ev) {
+    var t = ev.target;
+    if (!t || t.className !== "riskin" || drawing) return;
+    keepRisk(t.value);
+    setTimeout(function () { redraw(data); }, 250);
+  });
+
+  // What has been read in this edition, stored on this device.
+  var READ = "morning-edge-read";
+  function readList(date) { try { var v = JSON.parse(localStorage.getItem(READ) || "null"); return v && v.date === date && Array.isArray(v.urls) ? v.urls : []; } catch (x) { return []; } }
+  function safe(url) { return /^https:\/\//.test(url || ""); }
+  function tick(url, done) { return !safe(url) ? "<span></span>" : '<button class="tick" type="button" data-read="' + e(url) + '" aria-pressed="' + done + '" aria-label="Read"><i aria-hidden="true">✓</i></button>'; }
+  if (document.addEventListener) document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.closest && ev.target.closest("button[data-read]");
+    if (!b || !data.edition) return;
+    var url = b.getAttribute("data-read"), list = readList(data.edition.date), i = list.indexOf(url);
+    if (i < 0) list.push(url); else list.splice(i, 1);
+    try { localStorage.setItem(READ, JSON.stringify({date: data.edition.date, urls: list})); } catch (x) {}
+    redraw(data);
+  });
+
+  // How old each set of numbers is. Stock closes may be 4 days old over a long weekend; the rest 1 day.
+  function ages(D) {
+    var today = sgtNow().toISOString().slice(0, 10);
+    function one(label, iso, what, limit) {
+      if (!iso) return "<span>" + label + " <b>n/a</b></span>";
+      var n = Math.round((Date.parse(today) - Date.parse(iso.slice(0, 10))) / 864e5);
+      return '<span class="' + (n > limit ? "warn" : "") + '">' + label + " <b>" + e(dt(iso)) + "</b> " + what + (n > limit ? " (" + n + (n === 1 ? " day old)" : " days old)") : "") + "</span>";
+    }
+    var pb = D.pullback, jv = D.jev || {};
+    return '<p class="ages">' + [
+      one("Pre-breakouts", pb && pb.rows.map(function (r) { return r.asof; }).filter(Boolean).sort()[0], "close", 4),
+      one("Breakouts", [jv.growth && jv.growth.bar_day, jv.prebreak && jv.prebreak.bar_day].filter(Boolean).sort()[0], "close", 4),
+      one("Crypto", (D.setups || D.breakouts) && D.built, e(String(D.built || "").slice(11)) + " SGT", 0),
+      one("Paper", D.edition && D.edition.date, "edition", 1)
+    ].join(" · ") + "</p>";
+  }
+
+  // The morning in about a minute, read aloud by the device's own voice.
+  function script(D) {
+    var ed = D.edition, pb = D.pullback, jv = D.jev, st = D.setups, out = ["Morning Edge."];
+    if (ed && ed.date < sgtNow().toISOString().slice(0, 10)) out.push("Today's paper has not arrived. This is the edition of " + dt(ed.date) + ".");
+    if (jv && jv.growth && jv.prebreak && jv.growth.breakouts && jv.prebreak.breakouts) {
+      var names = [];
+      ["prebreak", "growth"].forEach(function (k) { jv[k].breakouts.forEach(function (b) { if (b.day === jv[k].bar_day && names.indexOf(b.ticker) < 0) names.push(b.ticker); }); });
+      out.push(names.length ? "Breakouts on the last close: " + names.join(", ") + "." : "No breakouts on the last close.");
+    } else out.push("Breakouts are unavailable.");
+    out.push(pb ? pb.total + " pre-breakouts." + (pb.rows.length ? " Tightest stops by average daily range: " + pb.rows.slice(0, 3).map(function (r) { return String(r.sym).split("").join(" "); }).join(", ") + "." : "") : "Pre-breakouts are unavailable.");
+    var on = st ? st.rows.filter(function (r) { return r.strict; }).map(function (r) { return r.coin; }) : null;
+    out.push(!on ? "Crypto setups are unavailable." : on.length ? "Crypto setups: " + on.join(", ") + "." : "No crypto setup.");
+    if (ed && ed.lead) out.push("Top story: " + ed.lead.title + ". " + ed.why);
+    if (ed && ed.briefs.length) out.push("Also: " + ed.briefs.map(function (b) { return b.title; }).join(". ") + ".");
+    return out.join(" ");
+  }
+  var speakBtn = document.querySelector && document.querySelector("button.speak");
+  function quiet() { if (speakBtn) speakBtn.textContent = "Listen"; }
+  if (speakBtn && window.speechSynthesis && window.SpeechSynthesisUtterance) {
+    speakBtn.hidden = false;
+    speakBtn.addEventListener("click", function () {
+      if (speakBtn.textContent === "Stop") { window.speechSynthesis.cancel(); quiet(); return; }
+      window.speechSynthesis.cancel();
+      var u = new window.SpeechSynthesisUtterance(script(data));
+      u.lang = "en-GB"; u.onend = u.onerror = quiet;
+      speakBtn.textContent = "Stop";
+      window.speechSynthesis.speak(u);
+    });
+  }
+
+  // Pre-breakouts that jev-trader also watches have a breakout level: the close that would trigger.
+  function triggers(D, mark) {
+    var pb = D.pullback, jv = D.jev || {}, level = {};
+    ["prebreak", "growth"].forEach(function (k) { ((jv[k] && jv[k].watch) || []).forEach(function (w) { if (isNum(w.level)) level[key(w.ticker)] = w.level; }); });
+    var rows = (pb ? pb.all || pb.rows : []).filter(function (r) { var l = level[key(r.sym)]; return r.pre_breakout !== false && r.kind !== "crypto" && isNum(r.close) && r.close > 0 && l > r.close; })
+      .map(function (r) { return {sym: r.sym, close: r.close, tight: isNum(r.stop_atr) && r.stop_atr < 1, stop: r.e50, size: shares(r, level[key(r.sym)]), level: level[key(r.sym)], gap: (level[key(r.sym)] / r.close - 1) * 100}; })
+      .sort(function (a, b) { return a.gap - b.gap; });
+    if (!rows.length) return "";
+    function row(r) { return '<div class="row tg"><b>' + chart(r.sym) + mark(r.sym) + (r.tight ? ' <i class="sh warn">stop &lt;1 ATR</i>' : "") + "</b><span>" + px(r.level) + (r.size === null ? "" : '<i class="sh">up to ' + r.size.toLocaleString("en-US") + ' sh · US$' + Math.round(r.size * r.level).toLocaleString("en-US") + '</i><i class="sh s2">stop ' + px(r.stop) + "</i>") + "</span><span>" + pct(r.gap, true) + "</span></div>"; }
+    var head = '<div class="row tg hd"><b>Stock</b><span>Level</span><span>Away</span></div>';
+    return "<h2>Waiting for a breakout (" + rows.length + ")</h2>" + '<p class="q s">jev-trader breakout level: needs a close above it.' + (risk() === null ? "" : " Shares are the most, at the level itself: pay more, buy fewer. The stop acts on a daily close.") + "</p>" + head + rows.slice(0, 3).map(row).join("") +
+      (rows.length > 3 ? "<details><summary>More levels (" + (rows.length - 3) + ")</summary>" + rows.slice(3).map(row).join("") + "</details>" : "");
+  }
+
+  var findBtn = document.querySelector && document.querySelector("button.findbtn");
+  if (findBtn) findBtn.addEventListener("click", function () {
+    var box = document.querySelector(".find");
+    box.hidden = !box.hidden;
+    findBtn.setAttribute("aria-expanded", String(!box.hidden));
+    if (box.hidden) { box.value = ""; showFound(); } else box.focus();
+  });
+
+  // Names the reader keeps on top, stored on this device.
+  var PINS = "morning-edge-pins";
+  var pinsNow; // this visit's pins, for a browser that will not save them
+  function pins() { if (pinsNow) return pinsNow; try { var v = JSON.parse(localStorage.getItem(PINS) || "[]"); return Array.isArray(v) ? v.filter(function (x) { return typeof x === "string"; }).slice(-12) : []; } catch (x) { return []; } }
+  function pinButton(k) { return '<button class="pin" type="button" data-pin="' + e(k) + '">' + (pins().indexOf(k) < 0 ? "Pin to top" : "Unpin") + "</button>"; }
+  function pinned(D) {
+    var list = pins();
+    if (!list.length) return "";
+    return '<section aria-label="Pinned"><h2>Pinned</h2>' + list.map(function (k) {
+      var name = k.replace(" coin", ""), hit = find(D, name).hits.filter(function (h) { return pinKey(h) === k; })[0];
+      return '<div class="pinned"><div><b>' + (hit ? chart(hit.name, hit.pair) : e(name)) + (k === name ? "" : ' <span class="s">coin</span>') + "</b>" + (hit ? "<p>" + e(hit.lines[0]) + "</p>" : "<p>Not in any list in this build.</p>") + "</div>" + pinButton(k) + "</div>";
+    }).join("") + "</section>";
+  }
+  if (document.addEventListener) document.addEventListener("click", function (ev) {
+    var b = ev.target && ev.target.getAttribute && ev.target.getAttribute("data-pin");
+    if (!b) return;
+    var list = pins().slice(), i = list.indexOf(b);
+    if (i < 0) list.push(b); else list.splice(i, 1);
+    try { localStorage.setItem(PINS, JSON.stringify(list)); pinsNow = null; } catch (x) { pinsNow = list; }
+    redraw(data);
+  });
+
+  function key(name) { return String(name).toUpperCase().replace("-", "."); }
+  function pinKey(h) { return key(h.name) + (h.pair ? " coin" : ""); }
+
+  // Everything the feeds say about one name, whichever list it is on.
+  function find(D, q) {
+    var out = {}, order = [], pb = D.pullback, jv = D.jev, st = D.setups, bo = D.breakouts;
+    function add(name, pair, line) {
+      var k = key(name);
+      if (k.indexOf(q) !== 0) return;
+      if (pair) k += " coin";
+      if (!out[k]) { out[k] = {name: name, pair: pair, lines: []}; order.push(k); }
+      out[k].lines.push(line);
+    }
+    if (pb) (pb.all || pb.rows).forEach(function (r) {
+      var n = shares(r);
+      add(r.sym, r.kind === "crypto" && "USD", (r.pre_breakout === false ? "Buy zone" : "Pre-breakout") + ": close " + px(r.close) + ", stop " + pct(r.stop_pct) + " below, 20-day high " + pct(r.to_hi) + " above" + (isNum(r.stop_atr) && r.stop_atr < 1 ? ", stop inside one ATR" : "") + (n === null ? "" : ", " + n.toLocaleString("en-US") + " shares (US$" + Math.round(n * r.close).toLocaleString("en-US") + ") if bought at the close") + ".");
+    });
+    ["prebreak", "growth"].forEach(function (k) {
+      var s = (jv && jv[k]) || {}, who = k === "prebreak" ? "Pre-breakout sleeve" : "Growth sleeve";
+      (s.breakouts || []).forEach(function (b) { add(b.ticker, null, who + ": broke " + px(b.level) + " on " + dt(b.day) + ", closed " + px(b.close) + "."); });
+      (s.watch || []).forEach(function (w) { add(w.ticker, null, "Now watched by the " + who.toLowerCase() + ": a breakout needs a close above " + px(w.level) + "."); });
+    });
+    if (st) st.rows.forEach(function (r) { add(r.coin, "USDT", "Crypto setups: " + (r.strict ? "setup, " + r.bias : "no setup (" + r.missing + ")") + "."); });
+    if (bo) bo.rows.forEach(function (r) { add(r.coin, "USD", "EMA scan: " + r.label + ", EMA gap " + pct(r.gap, true) + "."); });
+    order.sort(function (a, b) { return a.replace(" coin", "").length - b.replace(" coin", "").length || (a < b ? -1 : 1); });
+    return {total: order.length, hits: order.slice(0, 4).map(function (k) { return out[k]; })};
+  }
+  function showFound() {
+    var box = document.querySelector && document.querySelector(".find"), el = document.getElementById("found");
+    if (!box || !el) return;
+    var q = box.value.trim().toUpperCase().replace("-", ".");
+    if (!q) { el.innerHTML = ""; return; }
+    var f = find(data, q);
+    el.innerHTML = f.total ? f.hits.map(function (h) { return '<div class="hit"><h3>' + chart(h.name, h.pair) + (h.pair ? ' <span class="s">coin</span>' : "") + "</h3>" + h.lines.map(function (l) { return "<p>" + e(l) + "</p>"; }).join("") + pinButton(pinKey(h)) + "</div>"; }).join("") + (f.total > f.hits.length ? '<p class="s">' + (f.total - f.hits.length) + " more names start with " + e(q) + ". Type more letters.</p>" : "") : '<p class="q s">' + e(q) + " is not in any list in this build.</p>";
+  }
+  if (document.addEventListener) document.addEventListener("input", function (ev) { if (ev.target && ev.target.className === "find") showFound(); if (ev.target && ev.target.className === "riskin") editing(ev.target.value !== drawnRisk); });
 
   // Tabs, routed on the hash so a view can be bookmarked.
   var tabs = document.querySelectorAll("nav.tabs button");
@@ -288,14 +502,24 @@ main>section{scroll-margin-top:100vh}
     return [d.closest("main > section").id, h ? h.textContent : "", d.querySelector("summary").textContent].join("|").replace(/\(\d+\)/g, "");
   }
   // Draws n with the same sections open and the page and tables where they were. A feed that cannot be drawn is dropped.
+  var drawing = false; // removing a focused box fires "change" in the middle of a draw
   function redraw(n) {
+    if (drawing) return;
+    var box = document.activeElement;
+    var at = box && box.className === "riskin" ? box.closest && box.closest("main > section") : null;
+    if (box && box.className === "riskin") keepRisk(box.value);
+    drawing = true;
     var open = {}, y = window.scrollY, x = [];
     document.querySelectorAll("main details[open]").forEach(function (d) { open[detailsKey(d)] = true; });
     document.querySelectorAll("main .wrap").forEach(function (w) { x.push(w.scrollLeft); });
     try { render(n); data = n; } catch (err) { render(data); }
     document.querySelectorAll("main details").forEach(function (d) { if (open[detailsKey(d)]) d.open = true; });
     document.querySelectorAll("main .wrap").forEach(function (w, i) { w.scrollLeft = x[i] || 0; });
+    showFound();
+    editing(false);
     window.scrollTo(0, y);
+    if (at) { var next = document.querySelector("#" + at.id + " input.riskin"); if (next) { next.focus(); if (next.setSelectionRange) next.setSelectionRange(next.value.length, next.value.length); } }
+    drawing = false;
   }
   function refresh(retries) {
     if (document.visibilityState !== "visible") return;
@@ -363,7 +587,7 @@ main>section{scroll-margin-top:100vh}
           try { render(n); } catch (x) { render(data); show(cur, false); throw new Error("the feed could not be shown"); }
           if (n.built > data.built) { data = n; try { localStorage.setItem(KEY, JSON.stringify(n)); } catch (x) {} }
           else render(data);
-          renderedDay = day; show(cur, false);
+          renderedDay = day; show(cur, false); showFound();
         }
         if (!timer) timer = setInterval(function () { if (document.visibilityState === "visible") pull(false); }, 30 * 60e3);
         say("Live feed, built " + e(data.built) + " SGT. Checked " + e(sgtNow().toISOString().slice(11, 16)) + " SGT.");

@@ -7,5 +7,10 @@ const document = {
   getElementById: (id) => (els[id] = els[id] || {}),
   querySelectorAll: () => [],
 };
-vm.runInNewContext(script, { document, window: { scrollTo() {} } });
+// "_storage" in the input stands for what the reader's device has saved; "_now" fixes the clock.
+const input = JSON.parse(els["app-data"].textContent), saved = input._storage;
+const localStorage = saved && { getItem: (k) => (k in saved ? saved[k] : null), setItem: (k, v) => { saved[k] = String(v); } };
+const globals = { document, window: { scrollTo() {} }, localStorage };
+if (input._now) globals.Date = class extends Date { constructor(...a) { super(...(a.length ? a : [input._now])); } static now() { return Date.parse(input._now); } };
+vm.runInNewContext(script, globals);
 console.log(JSON.stringify(Object.fromEntries(["today", "paper", "stocks", "crypto"].map((id) => [id, els[id].innerHTML]))));
