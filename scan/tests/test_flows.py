@@ -531,6 +531,23 @@ class YahooHung(Site):
             latest = json.load(f)
         self.assertIn("Stock scan incomplete (3 of 3 not scanned)", latest["problems"])
 
+    def test_a_silent_list_of_names_ends_the_stock_scan_too(self):
+        host = SilentHost(self)
+        out = os.path.join(self.work, "out")
+        run = ("import sys; sys.path.insert(0, sys.argv[1]); import pullback_scan as s; "
+               "s.SP500_CSV, s.OUT = sys.argv[2], sys.argv[3]; s.LIST_SECONDS = 1; "
+               "s.scan_crypto = lambda: ([], []); s.main()")
+        subprocess.run([sys.executable, "-c", run, SCAN, host.url, out], check=True, timeout=20,
+                       env=dict(os.environ, no_proxy="127.0.0.1"), capture_output=True)
+        with open(os.path.join(out, "latest.json"), encoding="utf-8") as f:
+            self.assertIn("Stock scan failed", json.load(f)["problems"])
+
+    def test_the_stock_limit_leaves_the_scan_step_time_for_crypto(self):
+        with open(os.path.join(os.path.dirname(SCAN), ".github", "workflows", "pages.yml"), encoding="utf-8") as f:
+            step = f.read().split("- name: Run scan")[1].split("run:")[0]
+        minutes = int(step.split("timeout-minutes:")[1].split()[0])
+        self.assertLessEqual(pullback_scan.LIST_SECONDS + pullback_scan.STOCK_SECONDS, (minutes - 4) * 60)
+
     def test_names_that_answer_are_kept_in_list_order_and_the_rest_are_counted(self):
         release = threading.Event()
         self.addCleanup(release.set)
@@ -569,7 +586,8 @@ class StopDistance(unittest.TestCase):
 
     def test_the_pick_rule_is_still_a_close_within_5_percent_above_the_stop(self):
         self.assertEqual((self.row(95.3)["status"], self.row(95.3)["pre_breakout"]), ("buy", True))
-        self.assertEqual((self.row(95.0)["status"], self.row(95.0)["pre_breakout"]), ("buy", False))  # 5.26% above
+        # 5.15% above the stop (not picked), although the stop is only 4.9% below the close
+        self.assertEqual((self.row(95.1)["status"], self.row(95.1)["pre_breakout"]), ("buy", False))
 
 
 # 2 ---------------------------------------------------------------------------------------------------------

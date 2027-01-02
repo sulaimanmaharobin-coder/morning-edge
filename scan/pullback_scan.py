@@ -5,8 +5,8 @@ Rules (from the "Trading pull backs, 20-50 EMA & RSI" chart):
   entry    price touches the 20 EMA (a daily low within 0.5% of it in the
            last two bars) while RSI(14) is above 50
   exit     20 EMA closes below 50 EMA, or price closes below 50 EMA
-Pre-breakout = buy zone with the stop (50 EMA) within 5% and price within
-5% of its 20-day high.
+Pre-breakout = buy zone with the close no more than 5% above the stop
+(50 EMA) and within 5% of its 20-day high.
 
 Crypto: top 50 coins by Crypto.com 24h volume (public API, closed UTC bars).
 Stocks: S&P 500 from Yahoo Finance daily bars.
@@ -42,6 +42,7 @@ TIMEOUT = 30         # seconds one request may wait with no reply
 MAX_CDC_TIMEOUTS = 6  # after this many unanswered requests, Crypto.com is left alone for the rest of the run
 cdc_timeouts = 0
 STOCK_SECONDS = 600  # a clean stock scan takes under a minute; past this it keeps what has arrived
+LIST_SECONDS = 60    # the list of S&P 500 names is one small file
 
 
 class NotAnswering(RuntimeError):
@@ -217,9 +218,23 @@ def gather(fn, items, workers, seconds):
     return found
 
 
+def sp500_names():
+    def fetch(url):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+                return [row["Symbol"].replace(".", "-") for row in csv.DictReader(io.StringIO(r.read().decode()))], None
+        except Exception as e:
+            return None, e
+
+    late = (None, TimeoutError("no list of names in time"))
+    names, err = gather(fetch, [SP500_CSV], 1, LIST_SECONDS).get(SP500_CSV, late)
+    if err:
+        raise err
+    return names
+
+
 def scan_stocks():
-    with urllib.request.urlopen(urllib.request.Request(SP500_CSV, headers=UA), timeout=30) as r:
-        syms = [row["Symbol"].replace(".", "-") for row in csv.DictReader(io.StringIO(r.read().decode()))]
+    syms = sp500_names()
 
     def one(sym):
         try:
