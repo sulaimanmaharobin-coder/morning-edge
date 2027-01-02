@@ -13,12 +13,14 @@ import io
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
 import threading
 import time
 import unittest
+import urllib.error
 import warnings
 from datetime import date, datetime, timezone
 from unittest import mock
@@ -365,6 +367,151 @@ class ScanWarnings(unittest.TestCase):
     def test_a_scan_that_crashed_is_said(self):
         self.assertEqual(self.problems(crypto_error=True), ["Crypto scan failed"])
         self.assertEqual(self.problems(stock_error=True), ["Stock scan failed"])
+
+
+class SilentHost:
+    """Crypto.com hung: it takes every connection and never replies."""
+
+    def __init__(self, case):
+        self.held = []
+        listener = socket.create_server(("127.0.0.1", 0), backlog=64)
+        case.addCleanup(lambda: [c.close() for c in [listener, *self.held]])
+
+        def accept():
+            with contextlib.suppress(OSError):
+                while True:
+                    self.held.append(listener.accept()[0])
+
+        threading.Thread(target=accept, daemon=True).start()
+        self.url = "http://127.0.0.1:%d/" % listener.getsockname()[1]
+
+
+class CryptoHung(Site):
+    """A hung Crypto.com must cost the crypto numbers only: never the app, never the stock list."""
+
+    def test_the_app_is_already_there_when_the_build_is_killed(self):
+        host = SilentHost(self)
+        build(self.site, self.work)  # lays out the scan output and jev feed the killed build reads
+        os.remove(os.path.join(self.site, "app.html"))
+        os.remove(os.path.join(self.site, "app.json"))
+        run = ("import sys; sys.path.insert(0, sys.argv[1]); import build_app, crypto_feeds, pullback_scan; "
+               "pullback_scan.CDC = crypto_feeds.CDC = sys.argv[2]; build_app.HERE = sys.argv[3]; "
+               "sys.argv = ['build_app', sys.argv[4], sys.argv[5]]; build_app.main()")
+        p = subprocess.Popen([sys.executable, "-c", run, SCAN, host.url, os.path.join(self.work, "scan"), self.site,
+                              os.path.join(self.work, "jev")], env=dict(os.environ, no_proxy="127.0.0.1"),
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            end = time.monotonic() + 30
+            while not host.held and time.monotonic() < end:
+                time.sleep(0.05)
+            self.assertTrue(host.held, "the build never asked Crypto.com")
+        finally:
+            p.kill()  # what `timeout 600` does in the publish step
+            p.wait()
+        csp.lock(self.site)
+        self.open()
+        today = self.text("#today")
+        self.assertIn("2 pre-breakouts", today)
+        self.assertIn("setups is unavailable", today)  # said as missing, not as "no setup"
+        self.tab("crypto")
+        self.assertIn("breakouts is unavailable", self.text("#crypto"))
+        self.tab("paper")
+        self.assertIn("Lead story", self.text("#paper"))
+
+    def test_a_hung_host_is_left_alone_after_six_unanswered_requests(self):
+        host = SilentHost(self)
+        with mock.patch.object(pullback_scan, "CDC", host.url), mock.patch.object(crypto_feeds, "CDC", host.url), \
+                mock.patch.object(pullback_scan, "TIMEOUT", 0.2), mock.patch.object(pullback_scan, "cdc_timeouts", 0), \
+                mock.patch.dict(os.environ, no_proxy="127.0.0.1"), mock.patch.object(time, "sleep"):
+            rows, failed = crypto_feeds.watchlist_setups()
+            with self.assertRaises(RuntimeError):
+                crypto_feeds.breakout_scan()
+        self.assertEqual((rows, failed), ([], crypto_feeds.WATCHLIST))
+        self.assertEqual(len(host.held), 6)
+
+    def answer(self, timeouts):
+        """A urlopen where `timeouts(url, nth)` says which requests get no reply. Returns it and the URLs asked."""
+        asked = []
+
+        def urlopen(req, timeout):
+            url = getattr(req, "full_url", req)
+            asked.append(url)
+            if timeouts(url, len(asked)):
+                raise urllib.error.URLError(TimeoutError("timed out"))
+            if "get-tickers" in url:
+                data = [dict(i=f"C{n}_USD", vv="500000", b="1.00", k="1.001") for n in range(20)]
+            else:
+                data = [dict(t=i * 86_400_000, h=301 - i, l=299 - i, c=300 - i, v=10) for i in range(250)]
+            return contextlib.closing(io.BytesIO(json.dumps(dict(result=dict(data=data))).encode()))
+
+        return urlopen, asked
+
+    def test_the_stock_list_is_still_written_when_crypto_prices_hang(self):
+        urlopen, asked = self.answer(lambda url, nth: "get-candlestick" in url)
+        out = os.path.join(self.work, "out")
+        with mock.patch.object(pullback_scan, "OUT", out), mock.patch.object(pullback_scan, "cdc_timeouts", 0), \
+                mock.patch.object(pullback_scan.urllib.request, "urlopen", urlopen), mock.patch.object(time, "sleep"), \
+                mock.patch.object(pullback_scan, "scan_stocks", lambda: (ROWS, [], len(ROWS))), \
+                contextlib.redirect_stdout(io.StringIO()):
+            pullback_scan.main()
+        with open(os.path.join(out, "latest.json"), encoding="utf-8") as f:
+            latest = json.load(f)
+        self.assertEqual([r["sym"] for r in latest["rows"]], ["AAA", "BBB"])
+        self.assertEqual(latest["problems"], ["Crypto scan incomplete (20 coins not fetched)"])
+        self.assertEqual(sum("get-candlestick" in u for u in asked), 6)
+
+    def test_the_stock_list_is_already_saved_when_the_scan_is_killed(self):
+        host = SilentHost(self)
+        out = os.path.join(self.work, "out")
+        run = ("import json, sys; sys.path.insert(0, sys.argv[1]); import pullback_scan as s; "
+               "s.CDC, s.OUT, rows = sys.argv[2], sys.argv[3], json.loads(sys.argv[4]); "
+               "s.scan_stocks = lambda: (rows, [], len(rows)); s.main()")
+        p = subprocess.Popen([sys.executable, "-c", run, SCAN, host.url, out, json.dumps(ROWS)],
+                             env=dict(os.environ, no_proxy="127.0.0.1"),
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            end = time.monotonic() + 30
+            while not host.held and time.monotonic() < end:
+                time.sleep(0.05)
+            self.assertTrue(host.held, "the scan never asked Crypto.com")
+        finally:
+            p.kill()  # what the step's 15 minute limit does
+            p.wait()
+        with open(os.path.join(out, "latest.json"), encoding="utf-8") as f:
+            latest = json.load(f)
+        self.assertEqual([r["sym"] for r in latest["rows"]], ["AAA", "BBB"])
+        self.assertEqual(latest["problems"], ["Crypto scan failed"])
+        with open(os.path.join(out, "section.html"), encoding="utf-8") as f:
+            section = f.read()
+        self.assertIn(">AAA<", section)
+        self.assertIn("Crypto scan failed", section)
+
+    def test_only_requests_to_crypto_com_with_no_reply_count_toward_the_limit(self):
+        asked = []
+
+        def urlopen(req, timeout):
+            url = getattr(req, "full_url", req)
+            asked.append(url)
+            if url.startswith(crypto_feeds.CDC):  # a quick refusal, not a hang
+                raise urllib.error.HTTPError(url, 429, "slow down", {}, None)
+            raise urllib.error.URLError(TimeoutError("timed out"))
+
+        with mock.patch.object(pullback_scan, "cdc_timeouts", 0), mock.patch.object(time, "sleep"), \
+                mock.patch.object(pullback_scan.urllib.request, "urlopen", urlopen):
+            crypto_feeds.watchlist_setups()
+            for _ in range(10):  # Yahoo timing out is not Crypto.com going quiet
+                with self.assertRaises(urllib.error.URLError):
+                    pullback_scan.read_json("https://query1.finance.yahoo.com/x")
+            self.assertEqual(pullback_scan.cdc_timeouts, 0)
+        self.assertEqual(len(asked), 24 + 10)  # six coins, two pairs, two tries; nothing was cut off
+
+    def test_a_few_unanswered_requests_do_not_stop_the_run(self):
+        urlopen, asked = self.answer(lambda url, nth: nth <= 5)
+        with mock.patch.object(pullback_scan, "cdc_timeouts", 0), mock.patch.object(time, "sleep"), \
+                mock.patch.object(pullback_scan.urllib.request, "urlopen", urlopen):
+            rows, failed = crypto_feeds.watchlist_setups()
+        self.assertEqual(failed, ["BTC"])
+        self.assertEqual(len(rows), len(crypto_feeds.WATCHLIST) - 1)
 
 
 # 2 ---------------------------------------------------------------------------------------------------------

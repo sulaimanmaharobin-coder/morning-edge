@@ -36,14 +36,37 @@ WATCH_MAX = 3.0      # close up to 3% above the 20 EMA = waiting for a pullback
 TOP_N = 15           # pre-breakout rows shown in the paper
 MIN_STOP_ATR = 1.0   # stops closer than one day's ATR sit inside normal noise
 MAX_MISSING = 0.05   # up to 5% of a list may fail to load before the scan is called incomplete
+TIMEOUT = 30         # seconds one request may wait with no reply
+MAX_CDC_TIMEOUTS = 6  # after this many unanswered requests, Crypto.com is left alone for the rest of the run
+cdc_timeouts = 0
+
+
+class NotAnswering(RuntimeError):
+    pass
+
+
+def read_json(req):
+    """One request. Once Crypto.com has left MAX_CDC_TIMEOUTS requests unanswered, no more are sent to it:
+    hundreds of coins, each waiting out its own retries, would outlast the publish job."""
+    global cdc_timeouts
+    cdc = getattr(req, "full_url", req).startswith(CDC)
+    if cdc and cdc_timeouts >= MAX_CDC_TIMEOUTS:
+        raise NotAnswering("Crypto.com is not answering")
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            return json.load(r)
+    except OSError as e:
+        if cdc and isinstance(getattr(e, "reason", e), TimeoutError):
+            cdc_timeouts += 1
+        raise
 
 
 def get_json(url, tries=3):
     for n in range(tries):
         try:
-            req = urllib.request.Request(url, headers=UA)
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return json.load(r)
+            return read_json(urllib.request.Request(url, headers=UA))
+        except NotAnswering:
+            raise
         except Exception:
             if n == tries - 1:
                 raise
@@ -242,39 +265,49 @@ def render(crypto, stocks, notes, stamp):
     return "\n".join(out)
 
 
+def save(crypto, stocks, notes, problems, stamp):
+    """Write the paper's section and the app's rows. Each file is swapped in whole. Returns the section."""
+    section = render(crypto, stocks, notes, stamp)
+    rows = dict(scanned_sgt=stamp, notes=notes, problems=problems, rows=crypto + stocks)
+    for name, body in (("section.html", section), ("latest.json", json.dumps(rows, indent=1))):
+        part = os.path.join(OUT, name + ".part")
+        with open(part, "w") as f:
+            f.write(body)
+        os.replace(part, os.path.join(OUT, name))
+    return section
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     stamp = (datetime.now(timezone.utc) + timedelta(hours=8)).strftime("%Y-%m-%d %H:%M")
-    notes, crypto, stocks = [], [], []
-    problems = []  # scans that did not finish: the app must not read their empty lists as a quiet market
-    try:
-        crypto, cfail = scan_crypto()
-        notes.append(f"Crypto: top 50 by Crypto.com volume, closed UTC daily bars to {crypto[0]['asof'] if crypto else 'n/a'}"
-                     + (f"; failed: {', '.join(cfail)}." if cfail else "."))
-        if not crypto or len(cfail) > MAX_MISSING * (len(crypto) + len(cfail)):
-            problems.append(f"Crypto scan incomplete ({len(cfail)} coins not fetched)" if cfail else "Crypto scan incomplete")
-            notes.append("Crypto prices are missing, so treat the crypto list as incomplete.")
-    except Exception as e:
-        problems.append("Crypto scan failed")
-        notes.append(f"Crypto scan failed ({type(e).__name__}).")
+    crypto, stocks, crypto_notes, stock_notes = [], [], [], []
+    # scans that did not finish: the app must not read their empty lists as a quiet market
+    crypto_problems, stock_problems = [], []
     try:
         stocks, sfail, total = scan_stocks()
         asof = max((r.get("asof", "") for r in stocks), default="n/a")
-        notes.append(f"Stocks: {len(stocks)} of {total} S&P 500 names from Yahoo Finance, daily bars to {asof}"
+        stock_notes.append(f"Stocks: {len(stocks)} of {total} S&P 500 names from Yahoo Finance, daily bars to {asof}"
                      + (f"; {len(sfail)} could not be fetched." if sfail else "."))
         lost = total - len(stocks)  # not fetched, or too little history to judge: either way not scanned
         if not stocks or lost > MAX_MISSING * total:
-            problems.append(f"Stock scan incomplete ({lost} of {total} not scanned)" if lost else "Stock scan incomplete")
-            notes.append("Stock coverage is low today, so treat the stock list as incomplete.")
+            stock_problems.append(f"Stock scan incomplete ({lost} of {total} not scanned)" if lost else "Stock scan incomplete")
+            stock_notes.append("Stock coverage is low today, so treat the stock list as incomplete.")
     except Exception as e:
-        problems.append("Stock scan failed")
-        notes.append(f"Stock scan failed ({type(e).__name__}).")
-    section = render(crypto, stocks, notes, stamp)
-    with open(os.path.join(OUT, "section.html"), "w") as f:
-        f.write(section)
-    with open(os.path.join(OUT, "latest.json"), "w") as f:
-        json.dump(dict(scanned_sgt=stamp, notes=notes, problems=problems, rows=crypto + stocks), f, indent=1)
-    print(section)
+        stock_problems.append("Stock scan failed")
+        stock_notes.append(f"Stock scan failed ({type(e).__name__}).")
+    # Stocks are saved before Crypto.com is asked: a slow one can use up the whole scan step.
+    save([], stocks, ["Crypto scan failed (did not finish)."] + stock_notes, ["Crypto scan failed"] + stock_problems, stamp)
+    try:
+        crypto, cfail = scan_crypto()
+        crypto_notes.append(f"Crypto: top 50 by Crypto.com volume, closed UTC daily bars to {crypto[0]['asof'] if crypto else 'n/a'}"
+                     + (f"; failed: {', '.join(cfail)}." if cfail else "."))
+        if not crypto or len(cfail) > MAX_MISSING * (len(crypto) + len(cfail)):
+            crypto_problems.append(f"Crypto scan incomplete ({len(cfail)} coins not fetched)" if cfail else "Crypto scan incomplete")
+            crypto_notes.append("Crypto prices are missing, so treat the crypto list as incomplete.")
+    except Exception as e:
+        crypto_problems.append("Crypto scan failed")
+        crypto_notes.append(f"Crypto scan failed ({type(e).__name__}).")
+    print(save(crypto, stocks, crypto_notes + stock_notes, crypto_problems + stock_problems, stamp))
 
 
 if __name__ == "__main__":

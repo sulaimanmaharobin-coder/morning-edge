@@ -9,11 +9,9 @@ breakout_scan(): the daily EMA 20/50 breakout labels on liquid USD pairs
   (FRESH-CROSS, NEAR-CROSS, IN-TREND, CHASING, QUIET-SETUP).
 Closed candles only. Standard library only.
 """
-import json
 import time
-import urllib.request
 
-from pullback_scan import ema, rsi
+from pullback_scan import NotAnswering, ema, read_json, rsi
 
 CDC = "https://api.crypto.com/exchange/v1/public/"
 WATCHLIST = ["BTC", "ETH", "SOL", "LINK", "AVAX", "SUI"]
@@ -26,11 +24,12 @@ def get(method, **params):
     url = CDC + method + ("?" + q if q else "")
     for attempt in (1, 2):
         try:
-            with urllib.request.urlopen(url, timeout=30) as r:
-                d = json.load(r)["result"]["data"]
+            d = read_json(url)["result"]["data"]
             if not d:
                 raise ValueError("empty data")
             return d
+        except NotAnswering:
+            raise
         except Exception as e:
             if attempt == 2:
                 raise RuntimeError(f"{method} {params}: {e}")
