@@ -183,18 +183,20 @@ class Site(unittest.TestCase):
 class Publishing(Site):
     """From the exchanges' replies to the numbers on the phone, through every script the workflow runs."""
 
-    def run_workflow(self, yahoo, coins=(), dead_coin=None):
+    def run_workflow(self, yahoo, coins=(), dead_coin=None, sp500_down=True):
         """pullback scan, inject, build and page rule, with only the network faked. yahoo=None means it is down."""
 
         def get_json(url, tries=3):
             if "get-tickers" in url:
-                return {"result": {"data": []}}
+                return {"result": {"data": [dict(i="ZZZ_USD", vv="1")]}}
+            if "get-candlestick" in url:  # a falling coin: scanned, no setup
+                return {"result": {"data": [dict(t=i * 86_400_000, h=301 - i, l=299 - i, c=300 - i) for i in range(250)]}}
             if yahoo is None:
                 raise OSError("down")
             return yahoo
 
         def sp500(*args, **kw):
-            if yahoo is None:
+            if yahoo is None and sp500_down:
                 raise OSError("down")
             return contextlib.closing(io.BytesIO(b"Symbol\nAAA\n"))
 
@@ -228,6 +230,15 @@ class Publishing(Site):
         return {"chart": {"result": [dict(timestamp=[1_700_000_000 + 86_400 * i for i in range(250)],
                                           indicators=dict(quote=[quote]), meta={})]}}
 
+    def test_the_publish_workflow_still_runs_each_step_the_tests_copy(self):
+        with open(os.path.join(os.path.dirname(SCAN), ".github", "workflows", "pages.yml"), encoding="utf-8") as f:
+            yml = f.read()
+        steps = ["run: python scan/pullback_scan.py", "python scan/inject.py _site", "python scan/build_app.py _site /tmp/jev",
+                 "python scan/csp.py _site", "! -name scan "]
+        for step in steps:
+            self.assertIn(step, yml)
+        self.assertEqual([yml.index(s) for s in steps[:1] + steps[1:4]], sorted(yml.index(s) for s in steps[:4]))
+
     def test_the_scanned_stop_and_share_count_reach_the_phone(self):
         self.run_workflow(self.yahoo())
         self.open()
@@ -236,8 +247,10 @@ class Publishing(Site):
         self.assertIn("1 pre-breakouts", today)
         self.assertIn("stop 97.96", today)
         self.assertIn("51 sh", today)  # 100 / (99.92 - 97.96) = 51.02
+        self.assertNotIn("incomplete", today)  # a clean run carries no warning
+        self.assertNotIn("not fetched", today)
         self.tab("stocks")
-        self.assertIn("99.9297.96515,096", self.text("#stocks table"))  # close, stop, shares, cost
+        self.assertIn("99.92 97.96 51 5,096", self.text("#stocks table"))  # close, stop, shares, cost
         with open(os.path.join(self.site, "index.html"), encoding="utf-8") as f:
             paper = f.read()
         self.assertIn("pullback:start", paper)
@@ -278,6 +291,29 @@ class Publishing(Site):
         self.open()
         self.assertRegex(self.text("#today section[aria-label=Pre-breakouts]"), "(?i)scan failed|incomplete|unavailable")
 
+    def test_yahoo_alone_down_is_said_too(self):
+        """The S&P list arrives but no prices do, which is the likelier failure."""
+        self.run_workflow(None, sp500_down=False)
+        self.open()
+        section = self.text("#today section[aria-label=Pre-breakouts]")
+        self.assertIn("Stock scan incomplete. This list is incomplete.", section)
+        self.assertNotIn("None after the one-ATR filter", section)
+
+    def test_a_failed_scan_is_said_on_the_stocks_tab_in_search_and_aloud(self):
+        self.run_workflow(None)
+        self.open()
+        self.tab("stocks")
+        self.assertIn("Stock scan failed. This list is incomplete.", self.text("#stocks"))
+        self.assertNotIn("0 pre-breakout setups", self.text("#stocks"))
+        self.search("AAA")
+        self.assertIn("Stock scan failed, so a list is incomplete.", self.text("#found"))
+        browser("click", sel="button.speak")
+        spoken = browser("js", code="window.__spoken.join(' ')")
+        self.assertIn("The pre-breakout list is incomplete.", spoken)
+        self.assertNotIn("0 pre-breakouts", spoken)
+        with open(os.path.join(self.site, "index.html"), encoding="utf-8") as f:
+            self.assertNotIn("No pre-breakout setup today", f.read())
+
     def test_an_ema_scan_that_missed_a_coin_says_so(self):
         """One coin's prices cannot be fetched: "no fresh cross" must not stand as if every coin was checked."""
         self.run_workflow(self.yahoo(), coins=["XYZ"], dead_coin="XYZ")
@@ -285,6 +321,8 @@ class Publishing(Site):
         self.tab("crypto")
         ema = browser("js", code="document.getElementById('crypto').innerText.split('EMA 20/50 breakout scan')[1]")
         self.assertRegex(ema, "(?i)not fetched|not checked|unavailable|XYZ")
+        self.tab("today")
+        self.assertIn("1 not fetched for the EMA scan", self.text("#today"))
 
 
 # 2 ---------------------------------------------------------------------------------------------------------
@@ -300,7 +338,7 @@ class ShareSizing(Site):
             self.assertIn("19 sh", self.text("#today"))  # 99 / (100 - 95) = 19.8
             self.assertIn("99 sh", self.text("#today"))  # 99 / (50 - 49)
             self.tab("stocks")
-            self.assertIn("95.00191,900", self.text("#stocks table"))  # stop, shares, cost
+            self.assertIn("95.00 19 1,900", self.text("#stocks table"))  # stop, shares, cost
             self.tab("today")
             self.assertEqual(self.saved("risk"), "99")
             browser("reload")
@@ -324,9 +362,16 @@ class ShareSizing(Site):
 
     def test_old_sizes_are_hidden_while_a_new_amount_is_half_typed(self):
         self.risk("1,000")
+        self.pin("AAA")  # the pinned line and the search result both carry a size
+        shown = ("(() => [...document.querySelectorAll('#today i.sh, #found, .pinned p,"
+                 " .sized td:nth-child(4), .sized td:nth-child(5)')]"
+                 ".map(x => getComputedStyle(x).visibility))()")
+        before = browser("js", code=shown)
+        self.assertGreaterEqual(len(before), 8)
+        self.assertEqual(set(before), {"visible"})
         browser("js", code="(() => { const b = document.querySelector('#today input.riskin'); b.focus(); b.value = '100';"
                            " b.dispatchEvent(new Event('input', {bubbles: true})); })()")
-        self.assertEqual(browser("js", code="getComputedStyle(document.querySelector('#today i.sh')).visibility"), "hidden")
+        self.assertEqual(set(browser("js", code=shown)), {"hidden"})
 
     def test_a_double_click_in_the_box_changes_nothing(self):
         self.risk("100")
@@ -337,6 +382,10 @@ class ShareSizing(Site):
     def test_a_browser_that_blocks_storage_does_not_claim_the_amount_is_saved(self):
         self.open(blockStorage=True)
         self.assertNotIn("Saved on this device", self.text("#today"))
+        self.assertIn("will not save", self.text("#today"))
+        self.risk("100")
+        self.assertIn("20 sh", self.text("#today"))
+        self.assertIn("will not save", self.text("#today"))
 
 
 # 3 ---------------------------------------------------------------------------------------------------------
@@ -380,6 +429,15 @@ class SearchAndPins(Site):
         browser("click", sel="button.findbtn")
         browser("dblclick", sel="#today .pinned button.pin")
         self.assertIn("BBB", self.pinned())
+
+    def test_two_unpins_one_after_the_other_both_work(self):
+        self.pin("AAA")
+        self.pin("BBB")
+        browser("click", sel="button.findbtn")
+        browser("click", sel="#today .pinned button.pin")
+        browser("sleep", ms=700)
+        browser("click", sel="#today .pinned button.pin")
+        self.assertEqual(self.pinned(), [])
 
     def test_a_name_that_left_every_list_stays_pinned_and_says_so(self):
         self.pin("AAA")
@@ -440,6 +498,8 @@ class ReadTicks(Site):
         self.tab("paper")
         browser("click", sel="#paper .tick")
         self.assertEqual(self.pressed().count("true"), 1)
+        browser("click", sel="#paper .tick")
+        self.assertEqual(self.pressed().count("true"), 0)
 
 
 # 5 ---------------------------------------------------------------------------------------------------------

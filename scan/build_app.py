@@ -141,7 +141,7 @@ def main():
         pre = [r for r in pb["rows"] if r.get("pre_breakout")]
         ranked = sorted((r for r in pre if (r.get("stop_atr") or 0) >= pullback_scan.MIN_STOP_ATR),
                         key=lambda r: r["stop_atr"])
-        data["pullback"] = dict(scanned=pb.get("scanned_sgt"), notes=pb.get("notes", []), total=len(pre),
+        data["pullback"] = dict(scanned=pb.get("scanned_sgt"), notes=pb.get("notes", []), problems=pb.get("problems", []), total=len(pre),
                                 noise=len(pre) - len(ranked), buy_zone=sum(r["status"] == "buy" for r in pb["rows"]),
                                 rows=ranked[:pullback_scan.TOP_N], all=buy_zone(pb["rows"], ranked))
     except Exception as e:

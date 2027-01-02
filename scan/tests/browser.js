@@ -1,19 +1,18 @@
 // A real Chromium, driven one command per line by test_flows.py: {"op": ..., ...} in, {"ok": ...} or {"error": ...} out.
-// The page is the built site served from this machine; every other address is blocked and recorded.
+// The page is the built site served from this machine; requests to any other address are blocked.
 const { chromium, devices } = require("playwright");
 
 let browser, context, page;
-let problems = [], outside = [];
+let problems = [];
 
 const ops = {
   async open({ url, now, blockStorage }) {
     if (context) await context.close();
-    problems = []; outside = [];
+    problems = [];
     context = await browser.newContext({ ...devices["Pixel 7"] });
     await context.clock.setFixedTime(new Date(now));
     await context.route((u) => u.hostname !== "127.0.0.1", (route) => {
       const u = route.request().url();
-      outside.push(u);
       // An empty stylesheet lets the page's one onload handler run, so the page's script rule is tried on it too.
       return u.startsWith("https://fonts.googleapis.com/") ? route.fulfill({ contentType: "text/css", body: "" }) : route.abort();
     });
@@ -40,14 +39,14 @@ const ops = {
     await box.blur();
     await page.waitForTimeout(450);
   },
-  async text({ sel }) { return (await page.locator(sel).allTextContents()).join(" "); },
+  // Only what the reader can see: text hidden by the page is left out.
+  async text({ sel }) { return (await page.locator(sel).allInnerTexts()).join(" ").replace(/\s+/g, " ").trim(); },
   async count({ sel }) { return page.locator(sel).count(); },
   async js({ code }) { return page.evaluate(code); },
   async wait({ code }) { await page.waitForFunction(code, null, { timeout: 8000 }); },
   async offline({ on }) { await context.setOffline(on); },
   async sleep({ ms }) { await page.waitForTimeout(ms); },
   async problems() { return problems; },
-  async outside() { return outside; },
 };
 
 (async () => {
