@@ -296,7 +296,7 @@ class Publishing(Site):
         self.run_workflow(None, sp500_down=False)
         self.open()
         section = self.text("#today section[aria-label=Pre-breakouts]")
-        self.assertIn("Stock scan incomplete (1 of 1 not fetched). This list is incomplete.", section)
+        self.assertIn("Stock scan incomplete (1 of 1 not scanned). This list is incomplete.", section)
         self.assertNotIn("None after the one-ATR filter", section)
 
     def test_a_failed_scan_is_said_on_the_stocks_tab_in_search_and_aloud(self):
@@ -331,7 +331,7 @@ class Publishing(Site):
 class ScanWarnings(unittest.TestCase):
     """When the scan must say it is incomplete. No browser: this reads what the scan writes for the app."""
 
-    def problems(self, stocks_lost=0, coins_lost=0, crypto_error=False, stock_error=False):
+    def problems(self, stocks_lost=0, too_short=0, coins_lost=0, crypto_error=False, stock_error=False):
         def crypto():
             if crypto_error:
                 raise OSError("down")
@@ -341,7 +341,7 @@ class ScanWarnings(unittest.TestCase):
         def stocks():
             if stock_error:
                 raise OSError("down")
-            return [stock("AAA", 100.0, 95.0)] * (100 - stocks_lost), ["S"] * stocks_lost, 100
+            return [stock("AAA", 100.0, 95.0)] * (100 - stocks_lost - too_short), ["S"] * stocks_lost, 100
 
         with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()), \
                 mock.patch.object(pullback_scan, "OUT", d), \
@@ -356,8 +356,11 @@ class ScanWarnings(unittest.TestCase):
         self.assertEqual(self.problems(stocks_lost=5, coins_lost=2), [])
 
     def test_more_than_one_in_twenty_lost_is_said_with_the_count(self):
-        self.assertEqual(self.problems(stocks_lost=6), ["Stock scan incomplete (6 of 100 not fetched)"])
+        self.assertEqual(self.problems(stocks_lost=6), ["Stock scan incomplete (6 of 100 not scanned)"])
         self.assertEqual(self.problems(coins_lost=3), ["Crypto scan incomplete (3 coins not fetched)"])
+
+    def test_names_dropped_for_short_history_count_as_not_scanned(self):
+        self.assertEqual(self.problems(too_short=45), ["Stock scan incomplete (45 of 100 not scanned)"])
 
     def test_a_scan_that_crashed_is_said(self):
         self.assertEqual(self.problems(crypto_error=True), ["Crypto scan failed"])

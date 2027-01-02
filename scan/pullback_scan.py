@@ -262,8 +262,9 @@ def main():
         asof = max((r.get("asof", "") for r in stocks), default="n/a")
         notes.append(f"Stocks: {len(stocks)} of {total} S&P 500 names from Yahoo Finance, daily bars to {asof}"
                      + (f"; {len(sfail)} could not be fetched." if sfail else "."))
-        if not stocks or len(stocks) < total / 2 or len(sfail) > MAX_MISSING * total:
-            problems.append(f"Stock scan incomplete ({len(sfail)} of {total} not fetched)" if sfail else "Stock scan incomplete")
+        lost = total - len(stocks)  # not fetched, or too little history to judge: either way not scanned
+        if not stocks or lost > MAX_MISSING * total:
+            problems.append(f"Stock scan incomplete ({lost} of {total} not scanned)" if lost else "Stock scan incomplete")
             notes.append("Stock coverage is low today, so treat the stock list as incomplete.")
     except Exception as e:
         problems.append("Stock scan failed")
