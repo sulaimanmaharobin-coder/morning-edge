@@ -296,7 +296,7 @@ class Publishing(Site):
         self.run_workflow(None, sp500_down=False)
         self.open()
         section = self.text("#today section[aria-label=Pre-breakouts]")
-        self.assertIn("Stock scan incomplete. This list is incomplete.", section)
+        self.assertIn("Stock scan incomplete (1 of 1 not fetched). This list is incomplete.", section)
         self.assertNotIn("None after the one-ATR filter", section)
 
     def test_a_failed_scan_is_said_on_the_stocks_tab_in_search_and_aloud(self):
@@ -307,6 +307,9 @@ class Publishing(Site):
         self.assertNotIn("0 pre-breakout setups", self.text("#stocks"))
         self.search("AAA")
         self.assertIn("Stock scan failed, so a list is incomplete.", self.text("#found"))
+        browser("js", code="localStorage.setItem('morning-edge-pins', '[\"AAA\"]')")
+        browser("reload")
+        self.assertIn("Not in any list in this build. Stock scan failed", self.text("#today .pinned"))
         browser("click", sel="button.speak")
         spoken = browser("js", code="window.__spoken.join(' ')")
         self.assertIn("The pre-breakout list is incomplete.", spoken)
@@ -325,6 +328,42 @@ class Publishing(Site):
         self.assertIn("1 not fetched for the EMA scan", self.text("#today"))
 
 
+class ScanWarnings(unittest.TestCase):
+    """When the scan must say it is incomplete. No browser: this reads what the scan writes for the app."""
+
+    def problems(self, stocks_lost=0, coins_lost=0, crypto_error=False, stock_error=False):
+        def crypto():
+            if crypto_error:
+                raise OSError("down")
+            return [stock("ZZZ", 10.0, 9.0, kind="crypto", status="no", pre_breakout=False)] * (50 - coins_lost), \
+                ["C"] * coins_lost
+
+        def stocks():
+            if stock_error:
+                raise OSError("down")
+            return [stock("AAA", 100.0, 95.0)] * (100 - stocks_lost), ["S"] * stocks_lost, 100
+
+        with tempfile.TemporaryDirectory() as d, contextlib.redirect_stdout(io.StringIO()), \
+                mock.patch.object(pullback_scan, "OUT", d), \
+                mock.patch.object(pullback_scan, "scan_crypto", crypto), \
+                mock.patch.object(pullback_scan, "scan_stocks", stocks):
+            pullback_scan.main()
+            with open(os.path.join(d, "latest.json"), encoding="utf-8") as f:
+                return json.load(f)["problems"]
+
+    def test_a_full_scan_and_a_few_lost_names_carry_no_warning(self):
+        self.assertEqual(self.problems(), [])
+        self.assertEqual(self.problems(stocks_lost=5, coins_lost=2), [])
+
+    def test_more_than_one_in_twenty_lost_is_said_with_the_count(self):
+        self.assertEqual(self.problems(stocks_lost=6), ["Stock scan incomplete (6 of 100 not fetched)"])
+        self.assertEqual(self.problems(coins_lost=3), ["Crypto scan incomplete (3 coins not fetched)"])
+
+    def test_a_scan_that_crashed_is_said(self):
+        self.assertEqual(self.problems(crypto_error=True), ["Crypto scan failed"])
+        self.assertEqual(self.problems(stock_error=True), ["Stock scan failed"])
+
+
 # 2 ---------------------------------------------------------------------------------------------------------
 class ShareSizing(Site):
     def setUp(self):
@@ -337,6 +376,7 @@ class ShareSizing(Site):
         for _ in ("typed", "after refresh"):
             self.assertIn("19 sh", self.text("#today"))  # 99 / (100 - 95) = 19.8
             self.assertIn("99 sh", self.text("#today"))  # 99 / (50 - 49)
+            self.assertNotIn("will not save", self.text("#today"))
             self.tab("stocks")
             self.assertIn("95.00 19 1,900", self.text("#stocks table"))  # stop, shares, cost
             self.tab("today")
@@ -429,6 +469,15 @@ class SearchAndPins(Site):
         browser("click", sel="button.findbtn")
         browser("dblclick", sel="#today .pinned button.pin")
         self.assertIn("BBB", self.pinned())
+
+    def test_a_slower_double_tap_on_unpin_is_still_one_unpin(self):
+        self.pin("AAA")
+        self.pin("BBB")
+        browser("click", sel="button.findbtn")
+        browser("click", sel="#today .pinned button.pin")
+        browser("sleep", ms=300)
+        browser("click", sel="#today .pinned button.pin")
+        self.assertEqual(self.pinned(), ["BBB"])
 
     def test_two_unpins_one_after_the_other_both_work(self):
         self.pin("AAA")

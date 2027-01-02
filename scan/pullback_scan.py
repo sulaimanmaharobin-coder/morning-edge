@@ -35,6 +35,7 @@ ZONE = (-1.5, 2.0)   # close vs 20 EMA, % (below 0 = needs a close back above)
 WATCH_MAX = 3.0      # close up to 3% above the 20 EMA = waiting for a pullback
 TOP_N = 15           # pre-breakout rows shown in the paper
 MIN_STOP_ATR = 1.0   # stops closer than one day's ATR sit inside normal noise
+MAX_MISSING = 0.05   # up to 5% of a list may fail to load before the scan is called incomplete
 
 
 def get_json(url, tries=3):
@@ -250,9 +251,9 @@ def main():
         crypto, cfail = scan_crypto()
         notes.append(f"Crypto: top 50 by Crypto.com volume, closed UTC daily bars to {crypto[0]['asof'] if crypto else 'n/a'}"
                      + (f"; failed: {', '.join(cfail)}." if cfail else "."))
-        if not crypto or len(cfail) > len(crypto):
-            problems.append("Crypto scan incomplete")
-            notes.append("Most crypto prices are missing, so treat the crypto list as incomplete.")
+        if not crypto or len(cfail) > MAX_MISSING * (len(crypto) + len(cfail)):
+            problems.append(f"Crypto scan incomplete ({len(cfail)} coins not fetched)" if cfail else "Crypto scan incomplete")
+            notes.append("Crypto prices are missing, so treat the crypto list as incomplete.")
     except Exception as e:
         problems.append("Crypto scan failed")
         notes.append(f"Crypto scan failed ({type(e).__name__}).")
@@ -261,8 +262,8 @@ def main():
         asof = max((r.get("asof", "") for r in stocks), default="n/a")
         notes.append(f"Stocks: {len(stocks)} of {total} S&P 500 names from Yahoo Finance, daily bars to {asof}"
                      + (f"; {len(sfail)} could not be fetched." if sfail else "."))
-        if not stocks or len(stocks) < total / 2:
-            problems.append("Stock scan incomplete")
+        if not stocks or len(stocks) < total / 2 or len(sfail) > MAX_MISSING * total:
+            problems.append(f"Stock scan incomplete ({len(sfail)} of {total} not fetched)" if sfail else "Stock scan incomplete")
             notes.append("Stock coverage is low today, so treat the stock list as incomplete.")
     except Exception as e:
         problems.append("Stock scan failed")

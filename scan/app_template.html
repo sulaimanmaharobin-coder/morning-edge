@@ -138,6 +138,8 @@ main>section{scroll-margin-top:100vh}
   function sgtNow() { return new Date(Date.now() + 8 * 3600e3); }
   // Scans that did not finish. Their lists are short, not empty by choice.
   function gaps(pb) { return pb && Array.isArray(pb.problems) ? pb.problems.join(", ") : ""; }
+  // Why "not in any list" may be wrong: the stock scan is missing or did not finish.
+  function doubt(D) { var why = !D.pullback ? "The pre-breakout scan is unavailable" : gaps(D.pullback); return why ? ' <span class="warn">' + e(why) + ", so a list is incomplete.</span>" : ""; }
   // Whether this device will keep what is typed or ticked.
   function canSave() { try { localStorage.setItem("morning-edge-probe", "1"); return true; } catch (x) { return false; } }
   function pos(v) { v = isNum(v) ? v : 0; return Math.max(2, Math.min(98, 50 + v / 6 * 50)); }
@@ -383,7 +385,7 @@ main>section{scroll-margin-top:100vh}
     var on = st ? st.rows.filter(function (r) { return r.strict; }).map(function (r) { return r.coin; }) : null;
     var lost = st && Array.isArray(st.failed) ? st.failed.length : 0;
     out.push(!on ? "Crypto setups are unavailable." : on.length ? "Crypto setups: " + on.join(", ") + "." : lost ? "No crypto setup in the coins checked." : "No crypto setup.");
-    if (lost) out.push(lost + " coins were not fetched.");
+    if (lost) out.push(lost === 1 ? "1 coin was not fetched." : lost + " coins were not fetched.");
     if (ed && ed.lead) out.push("Top story: " + ed.lead.title + ". " + ed.why);
     if (ed && ed.briefs.length) out.push("Also: " + ed.briefs.map(function (b) { return b.title; }).join(". ") + ".");
     return out.join(" ");
@@ -434,7 +436,7 @@ main>section{scroll-margin-top:100vh}
     if (!list.length) return "";
     return '<section aria-label="Pinned"><h2>Pinned</h2>' + list.map(function (k) {
       var name = k.replace(" coin", ""), hit = find(D, name).hits.filter(function (h) { return pinKey(h) === k; })[0];
-      return '<div class="pinned"><div><b>' + (hit ? chart(hit.name, hit.pair) : e(name)) + (k === name ? "" : ' <span class="s">coin</span>') + "</b>" + (hit ? "<p>" + e(hit.lines[0]) + "</p>" : "<p>Not in any list in this build.</p>") + "</div>" + pinButton(k) + "</div>";
+      return '<div class="pinned"><div><b>' + (hit ? chart(hit.name, hit.pair) : e(name)) + (k === name ? "" : ' <span class="s">coin</span>') + "</b>" + (hit ? "<p>" + e(hit.lines[0]) + "</p>" : "<p>Not in any list in this build." + doubt(D) + "</p>") + "</div>" + pinButton(k) + "</div>";
     }).join("") + "</section>";
   }
   var unpinnedAt = -1e9;
@@ -485,7 +487,7 @@ main>section{scroll-margin-top:100vh}
     var q = box.value.trim().toUpperCase().replace("-", ".");
     if (!q) { el.innerHTML = ""; return; }
     var f = find(data, q);
-    el.innerHTML = f.total ? f.hits.map(function (h) { return '<div class="hit"><h3>' + chart(h.name, h.pair) + (h.pair ? ' <span class="s">coin</span>' : "") + "</h3>" + h.lines.map(function (l) { return "<p>" + e(l) + "</p>"; }).join("") + pinButton(pinKey(h)) + "</div>"; }).join("") + (f.total > f.hits.length ? '<p class="s">' + (f.total - f.hits.length) + " more names start with " + e(q) + ". Type more letters.</p>" : "") : '<p class="q s">' + e(q) + " is not in any list in this build." + (gaps(data.pullback) ? ' <span class="warn">' + e(gaps(data.pullback)) + ", so a list is incomplete.</span>" : "") + "</p>";
+    el.innerHTML = f.total ? f.hits.map(function (h) { return '<div class="hit"><h3>' + chart(h.name, h.pair) + (h.pair ? ' <span class="s">coin</span>' : "") + "</h3>" + h.lines.map(function (l) { return "<p>" + e(l) + "</p>"; }).join("") + pinButton(pinKey(h)) + "</div>"; }).join("") + (f.total > f.hits.length ? '<p class="s">' + (f.total - f.hits.length) + " more names start with " + e(q) + ". Type more letters.</p>" : "") : '<p class="q s">' + e(q) + " is not in any list in this build." + doubt(data) + "</p>";
   }
   if (document.addEventListener) document.addEventListener("input", function (ev) { if (ev.target && ev.target.className === "find") showFound(); if (ev.target && ev.target.className === "riskin") editing(ev.target.value !== drawnRisk); });
 
