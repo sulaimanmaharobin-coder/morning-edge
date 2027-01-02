@@ -286,7 +286,7 @@ main>section{scroll-margin-top:100vh}
         }));
         h += "</details>";
       }
-      h += '<details><summary>Rules and sources</summary><p class="s">Buy zone: 20 EMA above 50 EMA, 50 EMA rising, daily low touched the 20 EMA in the last two bars, RSI(14) above 50. Pre-breakout: stop (50 EMA) within 5% and price within 5% of its 20-day high. Exit when the 20 EMA closes below the 50 EMA or price closes below the 50 EMA. ' + e((pb.notes || []).join(" ")) + "</p></details>";
+      h += '<details><summary>Rules and sources</summary><p class="s">Buy zone: 20 EMA above 50 EMA, 50 EMA rising, daily low touched the 20 EMA in the last two bars, RSI(14) above 50. Pre-breakout: close no more than 5% above its stop (50 EMA) and within 5% of its 20-day high. Exit when the 20 EMA closes below the 50 EMA or price closes below the 50 EMA. ' + e((pb.notes || []).join(" ")) + "</p></details>";
     }
     h += "<h2>jev-trader scan</h2>";
     if (!jv && D.errors && D.errors.jev) h += unavailable("jev");

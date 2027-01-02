@@ -5,22 +5,24 @@ Rules (from the "Trading pull backs, 20-50 EMA & RSI" chart):
   entry    price touches the 20 EMA (a daily low within 0.5% of it in the
            last two bars) while RSI(14) is above 50
   exit     20 EMA closes below 50 EMA, or price closes below 50 EMA
-Pre-breakout = buy zone with the stop (50 EMA) within 5% and price within
-5% of its 20-day high.
+Pre-breakout = buy zone with the close no more than 5% above the stop
+(50 EMA) and within 5% of its 20-day high.
 
 Crypto: top 50 coins by Crypto.com 24h volume (public API, closed UTC bars).
 Stocks: S&P 500 from Yahoo Finance daily bars.
 Standard library only. Writes scan/out/section.html and scan/out/latest.json.
 """
+import contextlib
 import csv
 import html
 import io
 import json
 import math
 import os
+import queue
+import threading
 import time
 import urllib.request
-from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out")
@@ -39,6 +41,8 @@ MAX_MISSING = 0.05   # up to 5% of a list may fail to load before the scan is ca
 TIMEOUT = 30         # seconds one request may wait with no reply
 MAX_CDC_TIMEOUTS = 6  # after this many unanswered requests, Crypto.com is left alone for the rest of the run
 cdc_timeouts = 0
+STOCK_SECONDS = 600  # a clean stock scan takes under a minute; past this it keeps what has arrived
+LIST_SECONDS = 60    # the list of S&P 500 names is one small file
 
 
 class NotAnswering(RuntimeError):
@@ -131,14 +135,15 @@ def evaluate(sym, kind, bars):
         status = "watch"
     else:
         status = "no"
-    stop = (c[i] / e50[i] - 1) * 100
+    above_stop = (c[i] / e50[i] - 1) * 100  # what the pick rule measures
+    stop = (1 - e50[i] / c[i]) * 100        # what is shown: how far below the close the stop is
     a = atr(hi, lo, c)
     stop_atr = (c[i] - e50[i]) / a if a else None
     to_hi = (max(hi[i - 20:i + 1]) / c[i] - 1) * 100
     return dict(sym=sym, kind=kind, close=c[i], e20=e20[i], e50=e50[i], rsi=round(r[i], 1),
                 d20=round(d20, 1), stop_pct=round(stop, 1),
                 stop_atr=round(stop_atr, 2) if stop_atr is not None else None, to_hi=round(to_hi, 1), status=status,
-                pre_breakout=status == "buy" and stop <= 5 and to_hi <= 5)
+                pre_breakout=status == "buy" and above_stop <= 5 and to_hi <= 5)
 
 
 def scan_crypto():
@@ -190,9 +195,46 @@ def yahoo_bars(sym):
     return bars, last
 
 
+def gather(fn, items, workers, seconds):
+    """{item: fn(item)} for what comes back within `seconds`. A worker still waiting then is left behind (a
+    daemon thread), so a source that hangs or trickles cannot hold the run."""
+    todo, done, found = queue.Queue(), queue.Queue(), {}
+    for item in items:
+        todo.put(item)
+    end = time.monotonic() + seconds
+
+    def work():
+        with contextlib.suppress(queue.Empty):
+            while time.monotonic() < end:
+                item = todo.get_nowait()
+                done.put((item, fn(item)))
+
+    for _ in range(workers):
+        threading.Thread(target=work, daemon=True).start()
+    with contextlib.suppress(queue.Empty):
+        while len(found) < len(items):
+            item, result = done.get(timeout=max(0, end - time.monotonic()))
+            found[item] = result
+    return found
+
+
+def sp500_names():
+    def fetch(url):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=30) as r:
+                return [row["Symbol"].replace(".", "-") for row in csv.DictReader(io.StringIO(r.read().decode()))], None
+        except Exception as e:
+            return None, e
+
+    late = (None, TimeoutError("no list of names in time"))
+    names, err = gather(fetch, [SP500_CSV], 1, LIST_SECONDS).get(SP500_CSV, late)
+    if err:
+        raise err
+    return names
+
+
 def scan_stocks():
-    with urllib.request.urlopen(urllib.request.Request(SP500_CSV, headers=UA), timeout=30) as r:
-        syms = [row["Symbol"].replace(".", "-") for row in csv.DictReader(io.StringIO(r.read().decode()))]
+    syms = sp500_names()
 
     def one(sym):
         try:
@@ -200,17 +242,18 @@ def scan_stocks():
             row = evaluate(sym, "stock", bars)
             if row and last:
                 row["asof"] = datetime.fromtimestamp(last, timezone.utc).strftime("%Y-%m-%d")
-            return sym, row, None
+            return row, None
         except Exception as e:
-            return sym, None, str(e)
+            return None, str(e)
 
+    found = gather(one, syms, 6, STOCK_SECONDS)
     rows, failed = [], []
-    with ThreadPoolExecutor(6) as pool:
-        for sym, row, err in pool.map(one, syms):
-            if err:
-                failed.append(sym)
-            elif row:
-                rows.append(row)
+    for sym in syms:
+        row, err = found.get(sym, (None, "no reply in time"))
+        if err:
+            failed.append(sym)
+        elif row:
+            rows.append(row)
     return rows, failed, len(syms)
 
 
@@ -233,7 +276,7 @@ def render(crypto, stocks, notes, stamp):
                     key=lambda r: r["stop_atr"])
     pre = ranked[:TOP_N]
     e = html.escape
-    method = ("Pre-breakout: in the buy zone, stop within 5% and price within 5% of its 20-day high, ranked by stop distance "
+    method = ("Pre-breakout: in the buy zone, close no more than 5% above the stop and within 5% of its 20-day high, ranked by stop distance "
               "in ATR(14), stops inside 1 ATR left out. Buy zone: 20 EMA above a rising 50 EMA, daily low touched the 20 EMA "
               "in the last two bars, RSI(14) above 50. Exit: 20 EMA closes below 50 EMA, or price closes below 50 EMA. "
               f"Scanned {stamp} SGT.")
