@@ -1,0 +1,29 @@
+# Runs every test. It only reports: publishing is a separate workflow, so a red run never holds back the paper.
+name: Tests
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["scan/**", ".github/workflows/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install the browser the flow tests drive
+        run: |
+          npm install --no-save playwright@1.63.0
+          npx playwright install --with-deps chromium
+      - name: Run every test
+        run: python -m unittest discover -s scan/tests
