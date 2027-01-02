@@ -3,6 +3,7 @@ import contextlib
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -93,6 +94,20 @@ class Rendering(unittest.TestCase):
         self.assertIn("2 breakouts, 24 Nov close", today)
         self.assertLess(today.index("BBB"), today.index("AAA"))
         self.assertNotIn("OLD", today)
+
+    def test_today_prints_stop_high_and_level_not_only_in_hover_text(self):
+        row = dict(sym="AMGN", close=470.33, stop_pct=2.0, to_hi=3.9, d20=-0.3, rsi=50.5, e50=460.96, stop_atr=1.0)
+        jev = feed(growth_breakouts=json.dumps({**BREAKOUTS, "breakouts": [
+            {"ticker": "TER", "day": 20000, "close": 103.0, "level": 100.0}]}))
+        page = render(pullback=dict(total=1, noise=0, scanned="2026-11-25 07:30", rows=[row], all=[], notes=[]), jev=jev)
+        shown = re.sub(r"<[^>]*>", " ", page["today"])  # tags gone, so title="..." text is gone too
+        self.assertIn("stop 2.0% below", shown)
+        self.assertIn("high 3.9% above", shown)
+        self.assertIn("level 100.00", shown)
+
+    def test_page_reserves_scroll_space_for_the_tab_bar(self):
+        with open(os.path.join(os.path.dirname(HERE), "app_template.html"), encoding="utf-8") as f:
+            self.assertIn("scroll-padding-bottom:calc(60px + env(safe-area-inset-bottom))", f.read())
 
     def test_unconnected_jev_is_not_called_unavailable(self):
         self.assertIn("jev-trader is not connected.", render()["today"])
