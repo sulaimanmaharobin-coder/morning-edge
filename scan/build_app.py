@@ -126,6 +126,21 @@ def finite(o):
     return [finite(v) for v in o] if isinstance(o, (list, tuple)) else o
 
 
+def publish(site, data):
+    """Write app.html and app.json. Each is swapped in whole, so a build killed half way leaves the last full copy."""
+    with open(os.path.join(HERE, "app_template.html"), encoding="utf-8") as f:
+        tpl = f.read()
+    safe = finite(data)
+    blob = json.dumps(safe, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
+    # app.json is the same data as plain JSON, for the installed desktop app's live refresh.
+    for name, body in (("app.html", tpl.replace("__APP_DATA__", blob)),
+                       ("app.json", json.dumps(safe, separators=(",", ":"), allow_nan=False))):
+        part = f"{os.path.abspath(site)}.{name}.part"  # beside the site, so it is never published
+        with open(part, "w", encoding="utf-8") as f:
+            f.write(body)
+        os.replace(part, os.path.join(site, name))
+
+
 def main():
     site = sys.argv[1]
     jev_dir = sys.argv[2] if len(sys.argv) > 2 else None
@@ -147,6 +162,12 @@ def main():
     except Exception as e:
         data["pullback"], data["errors"]["pullback"] = None, type(e).__name__
     try:
+        data["jev"] = jev(jev_dir)
+    except Exception as e:
+        data["jev"], data["errors"]["jev"] = None, type(e).__name__
+    data["setups"] = data["breakouts"] = None
+    publish(site, data)  # from here on the app exists, even if the job is stopped while waiting on Crypto.com
+    try:
         rows, failed = crypto_feeds.watchlist_setups()
         data["setups"] = dict(rows=rows, failed=failed)
     except Exception as e:
@@ -156,16 +177,7 @@ def main():
         data["breakouts"] = dict(rows=rows, skipped=skipped)
     except Exception as e:
         data["breakouts"], data["errors"]["breakouts"] = None, type(e).__name__
-    try:
-        data["jev"] = jev(jev_dir)
-    except Exception as e:
-        data["jev"], data["errors"]["jev"] = None, type(e).__name__
-    tpl = open(os.path.join(HERE, "app_template.html"), encoding="utf-8").read()
-    safe = finite(data)
-    blob = json.dumps(safe, separators=(",", ":"), allow_nan=False).replace("<", "\\u003c")
-    open(os.path.join(site, "app.html"), "w", encoding="utf-8").write(tpl.replace("__APP_DATA__", blob))
-    # The same data as plain JSON, for the installed desktop app's live refresh.
-    open(os.path.join(site, "app.json"), "w", encoding="utf-8").write(json.dumps(safe, separators=(",", ":"), allow_nan=False))
+    publish(site, data)
     print("app.html built;", "errors:", data["errors"] or "none")
     for r in (data.get("pullback") or {}).get("all", []):  # readable in the Actions log
         print(f"buy-zone {r['kind']:6} {r['sym']:8} d20 {r['d20']:+5.1f}% rsi {r['rsi']:4.1f} "

@@ -36,14 +36,37 @@ WATCH_MAX = 3.0      # close up to 3% above the 20 EMA = waiting for a pullback
 TOP_N = 15           # pre-breakout rows shown in the paper
 MIN_STOP_ATR = 1.0   # stops closer than one day's ATR sit inside normal noise
 MAX_MISSING = 0.05   # up to 5% of a list may fail to load before the scan is called incomplete
+TIMEOUT = 30         # seconds one request may wait with no reply
+MAX_CDC_TIMEOUTS = 6  # after this many unanswered requests, Crypto.com is left alone for the rest of the run
+cdc_timeouts = 0
+
+
+class NotAnswering(RuntimeError):
+    pass
+
+
+def read_json(req):
+    """One request. Once Crypto.com has left MAX_CDC_TIMEOUTS requests unanswered, no more are sent to it:
+    hundreds of coins, each waiting out its own retries, would outlast the publish job."""
+    global cdc_timeouts
+    cdc = getattr(req, "full_url", req).startswith(CDC)
+    if cdc and cdc_timeouts >= MAX_CDC_TIMEOUTS:
+        raise NotAnswering("Crypto.com is not answering")
+    try:
+        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+            return json.load(r)
+    except OSError as e:
+        if cdc and isinstance(getattr(e, "reason", e), TimeoutError):
+            cdc_timeouts += 1
+        raise
 
 
 def get_json(url, tries=3):
     for n in range(tries):
         try:
-            req = urllib.request.Request(url, headers=UA)
-            with urllib.request.urlopen(req, timeout=30) as r:
-                return json.load(r)
+            return read_json(urllib.request.Request(url, headers=UA))
+        except NotAnswering:
+            raise
         except Exception:
             if n == tries - 1:
                 raise
